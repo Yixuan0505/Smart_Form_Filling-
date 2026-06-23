@@ -1,0 +1,263 @@
+import React, { useState } from 'react';
+import { UserPlus, Paperclip, Trash2, X, Users, CheckCircle, Clock, Layers, Eye, GitMerge } from 'lucide-react';
+import { toast } from 'sonner';
+
+// 任务分派：填报人可将工作分派给同事/下属，指定负责人与执行范围，附带说明与附件，跟踪完成状态
+const TaskDispatch = ({ task, onClose }) => {
+  const [dispatches, setDispatches] = useState(task.dispatches || []);
+  const [showAdd, setShowAdd] = useState(false);
+  const [form, setForm] = useState({ assignee: '', dept: '', scope: '', desc: '', attached: '' });
+  const [previewItem, setPreviewItem] = useState(null);
+
+  // 一键合并：将所有已完成分派合并到主任务
+  const handleMerge = () => {
+    const doneList = dispatches.filter((d) => d.status === '已完成');
+    if (doneList.length === 0) {
+      toast.error('暂无可合并的已完成分派');
+      return;
+    }
+    toast.success(`已将 ${doneList.length} 个已完成分派合并到主任务`);
+  };
+
+  const completed = dispatches.filter((d) => d.status === '已完成');
+  const inProgress = dispatches.filter((d) => d.status === '进行中');
+  const overallProgress = dispatches.length
+    ? Math.round(dispatches.reduce((s, d) => s + d.progress, 0) / dispatches.length)
+    : 0;
+
+  // 按部门分层汇总
+  const deptSummary = Object.values(
+    dispatches.reduce((acc, d) => {
+      const key = d.dept || '未指定';
+      if (!acc[key]) acc[key] = { dept: key, total: 0, done: 0 };
+      acc[key].total += 1;
+      if (d.status === '已完成') acc[key].done += 1;
+      return acc;
+    }, {})
+  );
+
+  const handleAdd = () => {
+    if (!form.assignee.trim() || !form.scope.trim()) {
+      toast.error('请填写负责人和执行范围');
+      return;
+    }
+    setDispatches((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        assignee: form.assignee.trim(),
+        dept: form.dept.trim() || '未指定',
+        scope: form.scope.trim(),
+        desc: form.desc.trim(),
+        attached: form.attached ? [form.attached] : [],
+        status: '进行中',
+        progress: 0,
+      },
+    ]);
+    setForm({ assignee: '', dept: '', scope: '', desc: '', attached: '' });
+    setShowAdd(false);
+    toast.success('已创建分派任务');
+  };
+
+  const handleToggle = (id) => {
+    setDispatches((prev) => prev.map((d) => (d.id === id ? { ...d, status: d.status === '已完成' ? '进行中' : '已完成', progress: d.status === '已完成' ? 50 : 100 } : d)));
+  };
+
+  const handleDelete = (id) => {
+    setDispatches((prev) => prev.filter((d) => d.id !== id));
+  };
+
+  return (
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50 p-4">
+      <div className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-gray-200 p-6">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">任务分派</h3>
+            <p className="text-sm text-gray-500">{task.title}</p>
+          </div>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+        </div>
+
+        <div className="overflow-y-auto p-6 space-y-5">
+          {/* 汇总 */}
+          <div className="grid grid-cols-4 gap-3">
+            <div className="rounded-lg bg-blue-50 p-3 text-center">
+              <Users className="mx-auto mb-1 h-4 w-4 text-blue-600" />
+              <p className="text-lg font-bold text-blue-700">{dispatches.length}</p>
+              <p className="text-xs text-gray-500">总分派</p>
+            </div>
+            <div className="rounded-lg bg-amber-50 p-3 text-center">
+              <Clock className="mx-auto mb-1 h-4 w-4 text-amber-600" />
+              <p className="text-lg font-bold text-amber-700">{inProgress.length}</p>
+              <p className="text-xs text-gray-500">进行中</p>
+            </div>
+            <div className="rounded-lg bg-green-50 p-3 text-center">
+              <CheckCircle className="mx-auto mb-1 h-4 w-4 text-green-600" />
+              <p className="text-lg font-bold text-green-700">{completed.length}</p>
+              <p className="text-xs text-gray-500">已完成</p>
+            </div>
+            <div className="rounded-lg bg-gray-50 p-3 text-center">
+              <p className="text-lg font-bold text-gray-700">{overallProgress}%</p>
+              <p className="text-xs text-gray-500">整体进度</p>
+            </div>
+          </div>
+
+          {/* 跨部门分层汇总 */}
+          {deptSummary.length > 0 && (
+            <div className="rounded-lg border border-gray-200 p-4">
+              <h4 className="mb-2 flex items-center text-sm font-medium text-gray-700">
+                <Layers className="mr-2 h-4 w-4 text-blue-600" />
+                跨部门分层汇总
+              </h4>
+              <div className="flex flex-wrap gap-2">
+                {deptSummary.map((s) => (
+                  <span key={s.dept} className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700">
+                    {s.dept}：{s.done}/{s.total} 完成
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* 分派列表 */}
+          <div className="flex items-center justify-between">
+            <h4 className="text-sm font-medium text-gray-700">分派列表</h4>
+            <button onClick={handleMerge} className="inline-flex items-center rounded-lg border border-green-300 px-3 py-1 text-xs text-green-700 hover:bg-green-50">
+              <GitMerge className="mr-1 h-3.5 w-3.5" />
+              一键合并已完成
+            </button>
+          </div>
+          <div className="space-y-3">
+            {dispatches.map((d) => (
+              <div key={d.id} className={`rounded-lg border p-4 ${d.status === '已完成' ? 'border-green-200 bg-green-50/40' : 'border-gray-200'}`}>
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-gray-900">{d.assignee}</span>
+                      <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{d.dept}</span>
+                      <span className={`rounded px-2 py-0.5 text-xs ${d.status === '已完成' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>{d.status}</span>
+                    </div>
+                    <p className="mt-1 text-sm text-gray-600">执行范围：{d.scope}</p>
+                    {d.desc && <p className="mt-1 text-sm text-gray-500">说明：{d.desc}</p>}
+                    {d.attached.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {d.attached.map((a) => (
+                          <span key={a} className="inline-flex items-center rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-700">
+                            <Paperclip className="mr-1 h-3 w-3" />{a}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {/* 进度条 */}
+                    <div className="mt-2 flex items-center gap-2">
+                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200">
+                        <div className={`h-full ${d.status === '已完成' ? 'bg-green-500' : 'bg-blue-500'}`} style={{ width: `${d.progress}%` }} />
+                      </div>
+                      <span className="text-xs text-gray-500">{d.progress}%</span>
+                    </div>
+                  </div>
+                  <div className="ml-3 flex flex-col items-center gap-2">
+                    <button onClick={() => setPreviewItem(d)} className="text-blue-600 hover:text-blue-700" title="预览">
+                      <Eye className="h-4 w-4" />
+                    </button>
+                    <button onClick={() => handleToggle(d.id)} className="text-xs text-blue-600 hover:text-blue-700">
+                      {d.status === '已完成' ? '重开' : '完成'}
+                    </button>
+                    {d.status === '已完成' && (
+                      <button onClick={() => toast.success(`已合并「${d.assignee} · ${d.scope}」到主任务`)} className="text-green-600 hover:text-green-700" title="合并到主任务">
+                        <GitMerge className="h-4 w-4" />
+                      </button>
+                    )}
+                    <button onClick={() => handleDelete(d.id)} className="text-red-500 hover:text-red-700">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+            {dispatches.length === 0 && (
+              <p className="py-8 text-center text-sm text-gray-400">暂无分派，点击「新建分派」将工作分配给同事</p>
+            )}
+          </div>
+
+          {/* 新建分派表单 */}
+          {showAdd ? (
+            <div className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/30 p-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-700">负责人</label>
+                  <input value={form.assignee} onChange={(e) => setForm({ ...form, assignee: e.target.value })} placeholder="如：李老师" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-700">所属部门</label>
+                  <input value={form.dept} onChange={(e) => setForm({ ...form, dept: e.target.value })} placeholder="如：计算机系" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-gray-700">执行范围</label>
+                <input value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })} placeholder="如：2023级1-2班" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-gray-700">说明</label>
+                <textarea value={form.desc} onChange={(e) => setForm({ ...form, desc: e.target.value })} rows={2} placeholder="任务目标与要求" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-gray-700">附件</label>
+                <label className="flex w-fit cursor-pointer items-center rounded-lg border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50">
+                  <Paperclip className="mr-1 h-4 w-4" />
+                  {form.attached || '添加附件'}
+                  <input type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setForm({ ...form, attached: f.name }); }} />
+                </label>
+              </div>
+              <div className="flex justify-end gap-2">
+                <button onClick={() => setShowAdd(false)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">取消</button>
+                <button onClick={handleAdd} className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">创建</button>
+              </div>
+            </div>
+          ) : (
+            <button onClick={() => setShowAdd(true)} className="inline-flex w-full items-center justify-center rounded-lg border border-dashed border-gray-300 py-2 text-sm text-gray-600 hover:bg-gray-50">
+              <UserPlus className="mr-1 h-4 w-4" />
+              新建分派
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 分派预览 */}
+      {previewItem && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="w-full max-w-md overflow-hidden rounded-lg bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-gray-200 p-6">
+              <h3 className="text-lg font-semibold text-gray-900">分派预览</h3>
+              <button onClick={() => setPreviewItem(null)} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="space-y-3 p-6 text-sm">
+              <div className="flex items-center gap-2">
+                <span className="font-medium text-gray-900">{previewItem.assignee}</span>
+                <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{previewItem.dept}</span>
+                <span className={`rounded px-2 py-0.5 text-xs ${previewItem.status === '已完成' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>{previewItem.status}</span>
+              </div>
+              <div className="rounded-lg border border-gray-200 divide-y divide-gray-100">
+                <div className="flex px-4 py-2"><span className="w-24 text-gray-500">执行范围</span><span className="text-gray-900">{previewItem.scope}</span></div>
+                <div className="flex px-4 py-2"><span className="w-24 text-gray-500">完成进度</span><span className="text-gray-900">{previewItem.progress}%</span></div>
+                <div className="px-4 py-2"><span className="block w-24 text-gray-500 mb-1">说明</span><span className="text-gray-900">{previewItem.desc || '—'}</span></div>
+                <div className="px-4 py-2">
+                  <span className="block w-24 text-gray-500 mb-1">附件</span>
+                  {previewItem.attached.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {previewItem.attached.map((a) => (
+                        <span key={a} className="inline-flex items-center rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-700"><Paperclip className="mr-1 h-3 w-3" />{a}</span>
+                      ))}
+                    </div>
+                  ) : <span className="text-gray-400">无</span>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default TaskDispatch;

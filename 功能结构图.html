@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>智慧填报系统 · 功能结构图</title>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #eef2f7;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    padding: 28px 16px;
+  }
+  .toolbar {
+    max-width: 1480px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .toolbar button {
+    border: none;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, .3);
+  }
+  .toolbar button:hover { background: #1d4ed8; }
+  .toolbar .hint { color: #94a3b8; font-size: 13px; }
+
+  #chart {
+    width: 1480px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 12px 44px rgba(15, 23, 42, .1);
+    padding: 44px 36px 52px;
+  }
+  .title { text-align: center; margin-bottom: 36px; }
+  .title h1 { margin: 0 0 8px; font-size: 28px; color: #0f172a; letter-spacing: 1px; }
+  .title p { margin: 0; color: #94a3b8; font-size: 13px; letter-spacing: .5px; }
+
+  .root-card {
+    width: fit-content;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: #fff;
+    font-size: 19px;
+    font-weight: 700;
+    padding: 15px 44px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, .4);
+  }
+  .trunk { width: 2px; height: 30px; background: #cbd5e1; margin: 0 auto; }
+
+  .branches {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .module {
+    position: relative;
+    width: 172px;
+    padding-top: 30px;
+  }
+  /* 每个模块顶部竖线 */
+  .module::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 30px;
+    background: #cbd5e1;
+    transform: translateX(-50%);
+  }
+  /* 模块之间的横线 */
+  .module::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #cbd5e1;
+  }
+  .module:first-child::after { left: 50%; }
+  .module:last-child::after { right: 50%; }
+
+  .module-card {
+    background: #eff6ff;
+    border: 1.5px solid #bfdbfe;
+    color: #1e40af;
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .module-card .ic { font-size: 20px; display: block; margin-bottom: 4px; }
+  .module-card .sub { display: block; font-size: 11px; font-weight: 500; color: #3b82f6; margin-top: 2px; }
+
+  .features { list-style: none; margin: 14px 0 0; padding: 0; }
+  .features li {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    border-radius: 7px;
+    padding: 7px 9px;
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    position: relative;
+    padding-left: 16px;
+  }
+  .features li::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 12px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #60a5fa;
+  }
+  .features li.hl {
+    background: #dbeafe;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+    font-weight: 600;
+  }
+  .features li.hl::before { background: #2563eb; }
+  .field-types {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.6;
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 6px 8px;
+    border: 1px dashed #e2e8f0;
+  }
+
+  .legend {
+    margin-top: 40px;
+    padding-top: 22px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    color: #64748b;
+    font-size: 13px;
+  }
+  .legend span b { color: #1d4ed8; }
+  .swatch {
+    display: inline-block;
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button onclick="exportPng()">📷 导出为图片（PNG）</button>
+    <span class="hint">也可直接截图，或在浏览器中「打印 → 另存为 PDF」。建议缩放至 80% 查看完整图。</span>
+  </div>
+
+  <div id="chart">
+    <div class="title">
+      <h1>智慧填报系统 · 功能结构图</h1>
+      <p>Smart Form Filling System · Functional Structure</p>
+    </div>
+
+    <div class="root-card">智慧填报系统</div>
+    <div class="trunk"></div>
+
+    <div class="branches">
+      <!-- 1. 工作台首页 -->
+      <div class="module">
+        <div class="module-card"><span class="ic">🏠</span>工作台首页</div>
+        <ul class="features">
+          <li>数据统计概览</li>
+          <li>快速操作入口</li>
+          <li>最近任务</li>
+        </ul>
+      </div>
+
+      <!-- 2. 任务管理 -->
+      <div class="module">
+        <div class="module-card"><span class="ic">📋</span>任务管理</div>
+        <ul class="features">
+          <li class="hl">新建任务（3种格式）</li>
+          <li>任务列表卡片</li>
+          <li>搜索与状态筛选</li>
+          <li>任务进度监控</li>
+        </ul>
+      </div>
+
+      <!-- 3. 表单设计器 -->
+      <div class="module">
+        <div class="module-card">
+          <span class="ic">📝</span>表单设计器
+          <span class="sub">表单填报</span>
+        </div>
+        <ul class="features">
+          <li>9 类字段设计</li>
+          <li>字段属性配置</li>
+          <li>表单标题 / 描述</li>
+          <li>预览 / 编辑模式</li>
+          <li>保存与另存模板</li>
+        </ul>
+        <div class="field-types">
+          单行文本 · 多行文本 · 下拉选择 · 复选框 · 单选框 · 日期 · 数字 · 文件上传 · 图片上传
+        </div>
+      </div>
+
+      <!-- 4. Excel 设计器 -->
+      <div class="module">
+        <div class="module-card">
+          <span class="ic">📊</span>Excel 设计器
+          <span class="sub">Excel 填报</span>
+        </div>
+        <ul class="features">
+          <li>横表填报 / 表格填报</li>
+          <li>单元格在线编辑</li>
+          <li>多 Sheet 管理</li>
+          <li>预览与导出</li>
+        </ul>
+      </div>
+
+      <!-- 5. 表单填写 -->
+      <div class="module">
+        <div class="module-card"><span class="ic">✍️</span>表单填写</div>
+        <ul class="features">
+          <li>在线填报</li>
+          <li>附件 / 图片上传</li>
+          <li>暂存与提交</li>
+        </ul>
+      </div>
+
+      <!-- 6. 审批管理 -->
+      <div class="module">
+        <div class="module-card"><span class="ic">🔀</span>审批管理</div>
+        <ul class="features">
+          <li>流程节点画布</li>
+          <li>节点名称 / 审批人</li>
+          <li>会签 / 或签</li>
+          <li>审批意见处理</li>
+        </ul>
+      </div>
+
+      <!-- 7. 数据统计 -->
+      <div class="module">
+        <div class="module-card"><span class="ic">📈</span>数据统计</div>
+        <ul class="features">
+          <li>任务参与统计</li>
+          <li>完成率分析</li>
+          <li>趋势图表</li>
+          <li>报表导出</li>
+        </ul>
+      </div>
+
+      <!-- 8. 系统配置 -->
+      <div class="module">
+        <div class="module-card"><span class="ic">⚙️</span>系统配置</div>
+        <ul class="features">
+          <li>填报人员配置</li>
+          <li>逻辑配置</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="swatch" style="background:#2563eb"></i>系统根节点</span>
+      <span><i class="swatch" style="background:#eff6ff;border:1px solid #bfdbfe"></i>功能模块</span>
+      <span><i class="swatch" style="background:#dbeafe;border:1px solid #93c5fd"></i>核心能力</span>
+      <span>三种填报格式：<b>表单填报</b> · <b>Excel横表填报</b> · <b>Excel表格填报</b></span>
+    </div>
+  </div>
+
+  <script>
+    function exportPng() {
+      var node = document.getElementById('chart');
+      if (!window.htmlToImage) {
+        alert('导出组件未加载（可能离线），请直接截图，或用浏览器「打印→另存为PDF」。');
+        return;
+      }
+      htmlToImage.toPng(node, { pixelRatio: 2, backgroundColor: '#ffffff' })
+        .then(function (url) {
+          var a = document.createElement('a');
+          a.download = '智慧填报系统-功能结构图.png';
+          a.href = url;
+          a.click();
+        })
+        .catch(function () {
+          alert('导出失败，请直接截图，或用浏览器「打印→另存为PDF」。');
+        });
+    }
+  </script>
+</body>
+</html>
