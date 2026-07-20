@@ -1,15 +1,20 @@
 import ApprovalConfig from './pages/ApprovalConfig.jsx';
 import FillUserConfig from './pages/FillUserConfig.jsx';
 import LogicConfig from './pages/LogicConfig.jsx';
-import { HomeIcon, FileText, Edit3, GitBranch, BarChart3, Table, Users, Settings, LayoutTemplate } from 'lucide-react';
+import TaskDetail from './pages/TaskDetail.jsx';
+import ApprovalDetail from './pages/ApprovalDetail.jsx';
+import { HomeIcon, FileText, Edit3, GitBranch, BarChart3, Table, Users, Settings, LayoutTemplate, FolderOpen, ShieldCheck, ScrollText } from 'lucide-react';
 import Index from './pages/Index.jsx';
 import TaskManagement from './pages/TaskManagement.jsx';
 import TemplateManagement from './pages/TemplateManagement.jsx';
+import DocumentCenter from './pages/DocumentCenter.jsx';
+import PermissionCenter from './pages/PermissionCenter.jsx';
 import FormDesigner from './pages/FormDesigner.jsx';
 import FormFilling from './pages/FormFilling.jsx';
 import ApprovalFlow from './pages/ApprovalFlow.jsx';
 import Statistics from './pages/Statistics.jsx';
 import ExcelDesigner from './pages/ExcelDesigner.jsx';
+import AuditLog from './pages/AuditLog.jsx';
 import Layout from './components/Layout.jsx';
 
 /**
@@ -27,6 +32,18 @@ export const navItems = [
     to: "/tasks",
     icon: <FileText className="h-4 w-4" />,
     page: <Layout><TaskManagement /></Layout>,
+  },
+  {
+    title: "任务详情",
+    to: "/tasks/:id",
+    icon: <FileText className="h-4 w-4" />,
+    page: <Layout><TaskDetail /></Layout>,
+  },
+  {
+    title: "审批详情",
+    to: "/approval/:id",
+    icon: <GitBranch className="h-4 w-4" />,
+    page: <Layout><ApprovalDetail /></Layout>,
   },
   {
     title: "表单设计",
@@ -47,13 +64,25 @@ export const navItems = [
     page: <Layout><TemplateManagement /></Layout>,
   },
   {
+    title: "文档中心",
+    to: "/documents",
+    icon: <FolderOpen className="h-4 w-4" />,
+    page: <Layout><DocumentCenter /></Layout>,
+  },
+  {
+    title: "权限中心",
+    to: "/permissions",
+    icon: <ShieldCheck className="h-4 w-4" />,
+    page: <Layout><PermissionCenter /></Layout>,
+  },
+  {
     title: "表单填写",
     to: "/fill/:taskId",
     icon: <FileText className="h-4 w-4" />,
     page: <Layout><FormFilling /></Layout>,
   },
   {
-    title: "审批流程",
+    title: "流程中心",
     to: "/approval",
     icon: <GitBranch className="h-4 w-4" />,
     page: <Layout><ApprovalFlow /></Layout>,
@@ -63,6 +92,12 @@ export const navItems = [
     to: "/statistics",
     icon: <BarChart3 className="h-4 w-4" />,
     page: <Layout><Statistics /></Layout>,
+  },
+  {
+    title: "日志审计",
+    to: "/audit-log",
+    icon: <ScrollText className="h-4 w-4" />,
+    page: <Layout><AuditLog /></Layout>,
   },
   {
     title: "填报人员配置",

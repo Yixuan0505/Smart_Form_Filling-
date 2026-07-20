@@ -1,5 +1,5 @@
 import FormBuilder from '../components/FormBuilder';
-import { Calendar, GitBranch, FileText, Users, Image, Eye, BarChart3, Type, CheckSquare, X, Save, Plus, Settings, ArrowLeft, Upload, Paperclip } from 'lucide-react';
+import { Calendar, GitBranch, FileText, Users, Image, Eye, BarChart3, Type, CheckSquare, X, Save, Plus, Settings, ArrowLeft, Upload, Paperclip, LayoutTemplate } from 'lucide-react';
 import FieldPalette from '../components/FieldPalette';
 import React, { useEffect, useState } from 'react';
 import FormPreview from '../components/FormPreview';
@@ -7,6 +7,11 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import ApprovalConfigContent from '../components/ApprovalConfigContent';
 import FillUserConfigContent from '../components/FillUserConfigContent';
 import LogicConfigContent from '../components/LogicConfigContent';
+import BasicInfo from '../components/BasicInfo';
+import FormPicker from '../components/FormPicker';
+
+const ALLOWED_TEMPLATE_EXTENSIONS = ['doc', 'docx', 'pdf', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'];
+const ALLOWED_TEMPLATE_ACCEPT = '.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.txt';
 
 const FormDesigner = () => {
   const navigate = useNavigate();
@@ -23,7 +28,22 @@ const FormDesigner = () => {
     ? formData.fields.find((f) => f.id === selectedField.id) ?? null
     : null;
   const [showPreview, setShowPreview] = useState(false);
-  const [activeTab, setActiveTab] = useState('design');
+  const [activeTab, setActiveTab] = useState('basic');
+  const [basicInfo, setBasicInfo] = useState({
+    name: '新建表单',
+    desc: '',
+    deadline: '',
+    category: '教学管理',
+    notice: '',
+    rules: '',
+  });
+  const [showPicker, setShowPicker] = useState(false);
+
+  // 从模板/历史导入表单（导入后可在当前表单继续修改）
+  const applyTemplate = ({ name, fields }) => {
+    setFormData((prev) => ({ ...prev, fields }));
+    setBasicInfo((prev) => ({ ...prev, name: name || prev.name }));
+  };
 
   const fieldTypes = [
     { type: 'text', label: '单行文本', icon: Type },
@@ -75,6 +95,8 @@ const FormDesigner = () => {
   // 渲染不同标签页的内容
   const renderTabContent = () => {
     switch (activeTab) {
+      case 'basic':
+        return <BasicInfo info={basicInfo} onChange={setBasicInfo} />;
       case 'users':
         return <FillUserConfigContent />;
       case 'approval':
@@ -83,6 +105,17 @@ const FormDesigner = () => {
         return <LogicConfigContent />;
       default:
         return (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+              <span className="text-sm text-blue-800">可从已有模板或历史任务快速导入表单，导入后可在当前表单继续修改</span>
+              <button
+                onClick={() => setShowPicker(true)}
+                className="inline-flex items-center rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                <LayoutTemplate className="mr-1 h-4 w-4" />
+                从模板/历史选择
+              </button>
+            </div>
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div className="lg:col-span-1">
               <FieldPalette
@@ -174,9 +207,18 @@ const FormDesigner = () => {
                             <input
                               type="file"
                               className="hidden"
+                              accept={ALLOWED_TEMPLATE_ACCEPT}
                               onChange={(e) => {
                                 const f = e.target.files?.[0];
-                                if (f) updateField(currentField.id, { templateFile: { name: f.name } });
+                                if (f) {
+                                  const ext = f.name.split('.').pop()?.toLowerCase();
+                                  if (!ext || !ALLOWED_TEMPLATE_EXTENSIONS.includes(ext)) {
+                                    toast.error(`不支持的文件格式，仅支持：${ALLOWED_TEMPLATE_EXTENSIONS.join('、')}`);
+                                    e.target.value = '';
+                                    return;
+                                  }
+                                  updateField(currentField.id, { templateFile: { name: f.name } });
+                                }
                               }}
                             />
                           </label>
@@ -190,6 +232,7 @@ const FormDesigner = () => {
                 )}
               </div>
             </div>
+          </div>
           </div>
         );
     }
@@ -232,6 +275,16 @@ const FormDesigner = () => {
 
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <div className="flex border-b border-gray-200">
+          <button
+            onClick={() => setActiveTab('basic')}
+            className={`px-6 py-3 text-sm font-medium border-b-2 ${
+              activeTab === 'basic'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            基础信息
+          </button>
           <button
             onClick={() => setActiveTab('design')}
             className={`px-6 py-3 text-sm font-medium border-b-2 ${
@@ -276,6 +329,10 @@ const FormDesigner = () => {
       </div>
 
       {renderTabContent()}
+
+      {showPicker && (
+        <FormPicker onApply={applyTemplate} onClose={() => setShowPicker(false)} />
+      )}
     </div>
   );
 };

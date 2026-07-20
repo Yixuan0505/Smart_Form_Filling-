@@ -1,9 +1,11 @@
-import { Save, Eye, Upload, Table, Grid, FileSpreadsheet, Plus, Download, Settings, ArrowLeft } from 'lucide-react';
+import { Save, Eye, Upload, Table, Grid, FileSpreadsheet, Plus, Download, Settings, ArrowLeft, LayoutTemplate } from 'lucide-react';
 import React, { useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import ApprovalConfigContent from '../components/ApprovalConfigContent';
 import FillUserConfigContent from '../components/FillUserConfigContent';
 import LogicConfigContent from '../components/LogicConfigContent';
+import BasicInfo from '../components/BasicInfo';
+import ExcelPicker from '../components/ExcelPicker';
 const ExcelDesigner = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -28,7 +30,22 @@ const ExcelDesigner = () => {
   
   const [selectedCell, setSelectedCell] = useState(null);
   const [showPreview, setShowPreview] = useState(false);
-  const [activeTab, setActiveTab] = useState('design');
+  const [activeTab, setActiveTab] = useState('basic');
+  const [basicInfo, setBasicInfo] = useState({
+    name: `新建${modeLabel}模板`,
+    desc: '',
+    deadline: '',
+    category: '教学管理',
+    notice: '',
+    rules: '',
+  });
+  const [showPicker, setShowPicker] = useState(false);
+
+  // 从模板/历史导入 Excel 表格（导入后可继续修改）
+  const applyExcelTemplate = ({ name, sheets }) => {
+    setExcelData((prev) => ({ ...prev, sheets, currentSheet: sheets[0]?.id || 1 }));
+    setBasicInfo((prev) => ({ ...prev, name: name || prev.name }));
+  };
 
   const currentSheet = excelData.sheets.find(sheet => sheet.id === excelData.currentSheet);
 
@@ -137,6 +154,16 @@ const ExcelDesigner = () => {
       <div className="bg-white rounded-lg shadow-sm border border-gray-200">
         <div className="flex border-b border-gray-200">
           <button
+            onClick={() => setActiveTab('basic')}
+            className={`px-6 py-3 text-sm font-medium border-b-2 ${
+              activeTab === 'basic'
+                ? 'border-blue-500 text-blue-600'
+                : 'border-transparent text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            基础信息
+          </button>
+          <button
             onClick={() => setActiveTab('design')}
             className={`px-6 py-3 text-sm font-medium border-b-2 ${
               activeTab === 'design'
@@ -179,7 +206,20 @@ const ExcelDesigner = () => {
         </div>
       </div>
 
+      {activeTab === 'basic' && <BasicInfo info={basicInfo} onChange={setBasicInfo} />}
+
       {activeTab === 'design' && (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+          <span className="text-sm text-blue-800">可从已有模板或历史任务快速导入表格，导入后可继续修改单元格</span>
+          <button
+            onClick={() => setShowPicker(true)}
+            className="inline-flex items-center rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            <LayoutTemplate className="mr-1 h-4 w-4" />
+            从模板/历史选择
+          </button>
+        </div>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* 工具栏 */}
         <div className="lg:col-span-1">
@@ -305,6 +345,7 @@ const ExcelDesigner = () => {
           </div>
         </div>
       </div>
+      </div>
       )}
 
       {activeTab === 'users' && <FillUserConfigContent />}
@@ -312,6 +353,10 @@ const ExcelDesigner = () => {
       {activeTab === 'approval' && <ApprovalConfigContent />}
 
       {activeTab === 'logic' && <LogicConfigContent />}
+
+      {showPicker && (
+        <ExcelPicker onApply={applyExcelTemplate} onClose={() => setShowPicker(false)} />
+      )}
     </div>
   );
 };

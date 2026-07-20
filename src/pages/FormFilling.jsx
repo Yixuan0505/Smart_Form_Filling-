@@ -24,6 +24,9 @@ const FormFilling = () => {
     title: '2024年春季学期教学评估',
     description: '请根据本学期的教学情况，如实填写以下评估内容',
     deadline: '2024-03-15',
+    cycle: '一次性',
+    notice: '请如实填写，确保数据准确；带 * 为必填项。提交后进入审核流程。',
+    rules: '教师姓名、院系为必填；评分须为 1-5 的整数；附件支持 pdf/word/excel。',
     fields: [
       {
         id: 1,
@@ -240,9 +243,20 @@ const FormFilling = () => {
           <div>
             <h1 className="text-2xl font-bold text-gray-900">{taskInfo.title}</h1>
             <p className="text-gray-600 mt-1">{taskInfo.description}</p>
-            <p className="text-sm text-gray-500 mt-2">
-              截止时间: {taskInfo.deadline}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <span className="text-sm text-gray-500">截止时间: {taskInfo.deadline}</span>
+              <span className="inline-flex items-center rounded bg-blue-50 px-2 py-0.5 text-xs text-blue-700">周期: {taskInfo.cycle}</span>
+            </div>
+            {taskInfo.notice && (
+              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                <span className="font-medium">填报须知：</span>{taskInfo.notice}
+              </div>
+            )}
+            {taskInfo.rules && (
+              <div className="mt-2 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
+                <span className="font-medium">填报规则：</span>{taskInfo.rules}
+              </div>
+            )}
           </div>
           <button
             onClick={() => window.history.back()}

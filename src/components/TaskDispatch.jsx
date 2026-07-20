@@ -1,31 +1,25 @@
 import React, { useState } from 'react';
-import { UserPlus, Paperclip, Trash2, X, Users, CheckCircle, Clock, Layers, Eye, GitMerge } from 'lucide-react';
+import { UserPlus, Paperclip, Trash2, X, Users, CheckCircle, Clock, Layers, Eye, GitMerge, Calendar, Send, FileSpreadsheet } from 'lucide-react';
 import { toast } from 'sonner';
 
-// 任务分派：填报人可将工作分派给同事/下属，指定负责人与执行范围，附带说明与附件，跟踪完成状态
+const ALLOWED_ATTACH_EXTENSIONS = ['doc', 'docx', 'pdf', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'png', 'jpg', 'jpeg', 'gif'];
+const ALLOWED_ATTACH_ACCEPT = '.doc,.docx,.pdf,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.gif';
+
 const TaskDispatch = ({ task, onClose }) => {
   const [dispatches, setDispatches] = useState(task.dispatches || []);
   const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ assignee: '', dept: '', scope: '', desc: '', attached: '' });
+  const [form, setForm] = useState({ assignee: '', dept: '', scope: '', desc: '', attached: '', deadline: '' });
   const [previewItem, setPreviewItem] = useState(null);
-
-  // 一键合并：将所有已完成分派合并到主任务
-  const handleMerge = () => {
-    const doneList = dispatches.filter((d) => d.status === '已完成');
-    if (doneList.length === 0) {
-      toast.error('暂无可合并的已完成分派');
-      return;
-    }
-    toast.success(`已将 ${doneList.length} 个已完成分派合并到主任务`);
-  };
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [submitMode, setSubmitMode] = useState('merged'); // merged | direct
 
   const completed = dispatches.filter((d) => d.status === '已完成');
   const inProgress = dispatches.filter((d) => d.status === '进行中');
+  const allCompleted = dispatches.length > 0 && completed.length === dispatches.length;
   const overallProgress = dispatches.length
     ? Math.round(dispatches.reduce((s, d) => s + d.progress, 0) / dispatches.length)
     : 0;
 
-  // 按部门分层汇总
   const deptSummary = Object.values(
     dispatches.reduce((acc, d) => {
       const key = d.dept || '未指定';
@@ -41,6 +35,10 @@ const TaskDispatch = ({ task, onClose }) => {
       toast.error('请填写负责人和执行范围');
       return;
     }
+    if (!form.deadline) {
+      toast.error('请设置填报截止时间');
+      return;
+    }
     setDispatches((prev) => [
       ...prev,
       {
@@ -50,11 +48,12 @@ const TaskDispatch = ({ task, onClose }) => {
         scope: form.scope.trim(),
         desc: form.desc.trim(),
         attached: form.attached ? [form.attached] : [],
+        deadline: form.deadline,
         status: '进行中',
         progress: 0,
       },
     ]);
-    setForm({ assignee: '', dept: '', scope: '', desc: '', attached: '' });
+    setForm({ assignee: '', dept: '', scope: '', desc: '', attached: '', deadline: '' });
     setShowAdd(false);
     toast.success('已创建分派任务');
   };
@@ -65,6 +64,22 @@ const TaskDispatch = ({ task, onClose }) => {
 
   const handleDelete = (id) => {
     setDispatches((prev) => prev.filter((d) => d.id !== id));
+  };
+
+  const handleMerge = () => {
+    const doneList = dispatches.filter((d) => d.status === '已完成');
+    if (doneList.length === 0) {
+      toast.error('暂无可合并的已完成分派');
+      return;
+    }
+    toast.success(`已将 ${doneList.length} 个已完成分派合并到主任务`);
+  };
+
+  const handleSubmitToCreator = () => {
+    const modeText = submitMode === 'merged' ? '（合并Excel）' : '（直接提交）';
+    toast.success(`已提交给发起人${modeText}`);
+    setShowSubmitModal(false);
+    onClose();
   };
 
   return (
@@ -139,6 +154,12 @@ const TaskDispatch = ({ task, onClose }) => {
                     </div>
                     <p className="mt-1 text-sm text-gray-600">执行范围：{d.scope}</p>
                     {d.desc && <p className="mt-1 text-sm text-gray-500">说明：{d.desc}</p>}
+                    {d.deadline && (
+                      <div className="mt-2 flex items-center gap-1 text-xs text-gray-500">
+                        <Calendar className="h-3.5 w-3.5" />
+                        截止时间：{d.deadline.replace('T', ' ')}
+                      </div>
+                    )}
                     {d.attached.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-2">
                         {d.attached.map((a) => (
@@ -148,7 +169,6 @@ const TaskDispatch = ({ task, onClose }) => {
                         ))}
                       </div>
                     )}
-                    {/* 进度条 */}
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-200">
                         <div className={`h-full ${d.status === '已完成' ? 'bg-green-500' : 'bg-blue-500'}`} style={{ width: `${d.progress}%` }} />
@@ -185,7 +205,7 @@ const TaskDispatch = ({ task, onClose }) => {
             <div className="space-y-3 rounded-lg border border-blue-200 bg-blue-50/30 p-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-700">负责人</label>
+                  <label className="mb-1 block text-xs font-medium text-gray-700">负责人 <span className="text-red-500">*</span></label>
                   <input value={form.assignee} onChange={(e) => setForm({ ...form, assignee: e.target.value })} placeholder="如：李老师" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
                 </div>
                 <div>
@@ -194,8 +214,17 @@ const TaskDispatch = ({ task, onClose }) => {
                 </div>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-700">执行范围</label>
+                <label className="mb-1 block text-xs font-medium text-gray-700">执行范围 <span className="text-red-500">*</span></label>
                 <input value={form.scope} onChange={(e) => setForm({ ...form, scope: e.target.value })} placeholder="如：2023级1-2班" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500" />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-gray-700">填报截止时间 <span className="text-red-500">*</span></label>
+                <input
+                  type="datetime-local"
+                  value={form.deadline}
+                  onChange={(e) => setForm({ ...form, deadline: e.target.value })}
+                  className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
+                />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-gray-700">说明</label>
@@ -206,7 +235,7 @@ const TaskDispatch = ({ task, onClose }) => {
                 <label className="flex w-fit cursor-pointer items-center rounded-lg border border-dashed border-gray-300 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50">
                   <Paperclip className="mr-1 h-4 w-4" />
                   {form.attached || '添加附件'}
-                  <input type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) setForm({ ...form, attached: f.name }); }} />
+                  <input type="file" className="hidden" accept={ALLOWED_ATTACH_ACCEPT} onChange={(e) => { const f = e.target.files?.[0]; if (f) { const ext = f.name.split('.').pop()?.toLowerCase(); if (!ext || !ALLOWED_ATTACH_EXTENSIONS.includes(ext)) { toast.error(`不支持的文件格式，仅支持：${ALLOWED_ATTACH_EXTENSIONS.join('、')}`); e.target.value = ''; return; } setForm({ ...form, attached: f.name }); } }} />
                 </label>
               </div>
               <div className="flex justify-end gap-2">
@@ -221,14 +250,106 @@ const TaskDispatch = ({ task, onClose }) => {
             </button>
           )}
         </div>
+
+        {/* 底部提交给发起人 */}
+        {dispatches.length > 0 && (
+          <div className="border-t border-gray-200 bg-gray-50 p-4">
+            <div className="flex items-center justify-between">
+              <div className="text-sm text-gray-600">
+                {allCompleted ? (
+                  <span className="text-green-600 font-medium">✓ 所有子任务已完成，可提交给发起人</span>
+                ) : (
+                  <span>还剩 <span className="text-amber-600 font-medium">{inProgress.length}</span> 个分派进行中</span>
+                )}
+              </div>
+              <button
+                onClick={() => setShowSubmitModal(true)}
+                disabled={!allCompleted}
+                className={`inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors ${
+                  allCompleted
+                    ? 'bg-blue-600 text-white hover:bg-blue-700'
+                    : 'bg-gray-200 text-gray-400 cursor-not-allowed'
+                }`}
+              >
+                <Send className="h-4 w-4 mr-2" />
+                提交给发起人
+              </button>
+            </div>
+          </div>
+        )}
       </div>
+
+      {/* 提交方式选择弹窗 */}
+      {showSubmitModal && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="w-full max-w-lg overflow-hidden rounded-lg bg-white shadow-xl">
+            <div className="border-b border-gray-200 p-6">
+              <h3 className="text-lg font-semibold text-gray-900">提交给发起人</h3>
+              <p className="mt-1 text-sm text-gray-500">请选择提交方式</p>
+            </div>
+            <div className="space-y-3 p-6">
+              <div
+                onClick={() => setSubmitMode('merged')}
+                className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                  submitMode === 'merged'
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-200 hover:border-gray-300'
+                }`}
+              >
+                <div className={`w-5 h-5 rounded-full border-2 mt-0.5 flex-shrink-0 flex items-center justify-center ${
+                  submitMode === 'merged' ? 'border-blue-500' : 'border-gray-300'
+                }`}>
+                  {submitMode === 'merged' && <div className="w-2.5 h-2.5 rounded-full bg-blue-500" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <FileSpreadsheet className="h-4 w-4 text-green-600" />
+                    <span className="font-medium text-gray-900">合并Excel后提交（推荐）</span>
+                  </div>
+                  <p className="text-sm text-gray-500 mt-1">
+                    系统自动将所有子填报人的表单数据和Excel附件合并为一个Excel文件，方便发起人查看汇总数据
+                  </p>
+                </div>
+              </div>
+
+              <div
+                onClick={() => setSubmitMode('direct')}
+                className={`flex items-start gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                  submitMode === 'direct'
+                    ? 'border-blue-500 bg-blue-50'
+                    : 'border-gray-200 hover:border-gray-300'
+                }`}
+              >
+                <div className={`w-5 h-5 rounded-full border-2 mt-0.5 flex-shrink-0 flex items-center justify-center ${
+                  submitMode === 'direct' ? 'border-blue-500' : 'border-gray-300'
+                }`}>
+                  {submitMode === 'direct' && <div className="w-2.5 h-2.5 rounded-full bg-blue-500" />}
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <Send className="h-4 w-4 text-blue-600" />
+                    <span className="font-medium text-gray-900">直接提交</span>
+                  </div>
+                  <p className="text-sm text-gray-500 mt-1">
+                    保留各子任务原始数据结构，发起人可分别查看每个填报人的详细内容
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="flex justify-end gap-3 border-t border-gray-200 bg-gray-50 p-4">
+              <button onClick={() => setShowSubmitModal(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">取消</button>
+              <button onClick={handleSubmitToCreator} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">确认提交</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 分派预览 */}
       {previewItem && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="w-full max-w-md overflow-hidden rounded-lg bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-gray-200 p-6">
-              <h3 className="text-lg font-semibold text-gray-900">分派预览</h3>
+              <h3 className="text-lg font-semibold text-gray-900">分派详情</h3>
               <button onClick={() => setPreviewItem(null)} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
             </div>
             <div className="space-y-3 p-6 text-sm">
@@ -239,6 +360,7 @@ const TaskDispatch = ({ task, onClose }) => {
               </div>
               <div className="rounded-lg border border-gray-200 divide-y divide-gray-100">
                 <div className="flex px-4 py-2"><span className="w-24 text-gray-500">执行范围</span><span className="text-gray-900">{previewItem.scope}</span></div>
+                <div className="flex px-4 py-2"><span className="w-24 text-gray-500">截止时间</span><span className="text-gray-900">{previewItem.deadline ? previewItem.deadline.replace('T', ' ') : '—'}</span></div>
                 <div className="flex px-4 py-2"><span className="w-24 text-gray-500">完成进度</span><span className="text-gray-900">{previewItem.progress}%</span></div>
                 <div className="px-4 py-2"><span className="block w-24 text-gray-500 mb-1">说明</span><span className="text-gray-900">{previewItem.desc || '—'}</span></div>
                 <div className="px-4 py-2">

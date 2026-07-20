@@ -81,7 +81,7 @@ const Index = () => {
           <div className="flex justify-between h-16">
             <div className="flex items-center">
               <div className="flex-shrink-0">
-                <h1 className="text-xl font-bold text-gray-900">智能填报系统</h1>
+                <h1 className="text-xl font-bold text-gray-900">智能填报服务</h1>
               </div>
             </div>
             <div className="flex items-center space-x-4">
@@ -136,7 +136,7 @@ const Index = () => {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* 欢迎区域 */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900">欢迎使用智能填报系统</h2>
+          <h2 className="text-2xl font-bold text-gray-900">欢迎使用智能填报服务</h2>
           <p className="mt-1 text-gray-600">
             满足学校日常运营中的教学管理、科研申报、人事统计等数据采集需求
           </p>

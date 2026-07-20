@@ -8,6 +8,9 @@ const CreateTaskModal = ({ isOpen, onClose, onSubmit }) => {
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('教学管理');
   const [deadline, setDeadline] = useState('');
+  const [notice, setNotice] = useState('');
+  const [rules, setRules] = useState('');
+  const [cycle, setCycle] = useState('一次性');
   const [needUpload, setNeedUpload] = useState('no');
   const [selectedTemplate, setSelectedTemplate] = useState('none');
   const [fillType, setFillType] = useState('Form');
@@ -35,6 +38,9 @@ const CreateTaskModal = ({ isOpen, onClose, onSubmit }) => {
       description,
       category,
       deadline,
+      notice,
+      rules,
+      cycle,
       needUpload,
       selectedTemplate,
       fillType
@@ -45,6 +51,9 @@ const CreateTaskModal = ({ isOpen, onClose, onSubmit }) => {
     setDescription('');
     setCategory('教学管理');
     setDeadline('');
+    setNotice('');
+    setRules('');
+    setCycle('一次性');
     setNeedUpload('no');
     setSelectedTemplate('none');
     setFillType('Form');
@@ -144,6 +153,52 @@ const CreateTaskModal = ({ isOpen, onClose, onSubmit }) => {
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
+          </div>
+
+          {/* 填报周期 */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              填报周期
+            </label>
+            <select
+              value={cycle}
+              onChange={(e) => setCycle(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option>一次性</option>
+              <option>每日</option>
+              <option>每周</option>
+              <option>每月</option>
+              <option>每学期</option>
+            </select>
+          </div>
+
+          {/* 填报须知 */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              填报须知
+            </label>
+            <textarea
+              value={notice}
+              onChange={(e) => setNotice(e.target.value)}
+              rows={2}
+              placeholder="填报注意事项与说明"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+          </div>
+
+          {/* 填报规则 */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              填报规则
+            </label>
+            <textarea
+              value={rules}
+              onChange={(e) => setRules(e.target.value)}
+              rows={2}
+              placeholder="填报校验规则，如必填项、数据格式要求"
+              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
           </div>
 
           {/* 上传文件单选框 */}

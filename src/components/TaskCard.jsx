@@ -25,13 +25,16 @@ import {
   XCircle,
   BarChart3,
   ScrollText,
-  UserPlus
+  UserPlus,
+  Square,
+  Pause,
+  UserCog
 } from 'lucide-react';
 import TaskStats from './TaskStats';
 import TaskLogs from './TaskLogs';
 import TaskDispatch from './TaskDispatch';
 
-const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onApprove }) => {
+const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onApprove, onToggleOpen, onSchedule }) => {
   const [showDetail, setShowDetail] = useState(false);
   const [detailFiller, setDetailFiller] = useState(null);
   const [showApproval, setShowApproval] = useState(false);
@@ -40,6 +43,9 @@ const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onAppro
   const [showDispatch, setShowDispatch] = useState(false);
   const [showReject, setShowReject] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
+  const [showSchedule, setShowSchedule] = useState(false);
+  const [scheduleAction, setScheduleAction] = useState('open');
+  const [scheduleTime, setScheduleTime] = useState('');
   const [viaMessage, setViaMessage] = useState(true);
   const [viaEmail, setViaEmail] = useState(false);
   const fillers = task.fillers || [];
@@ -67,6 +73,14 @@ const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onAppro
     toast.success(`已驳回，理由：${rejectReason.trim()}`);
     setShowReject(false);
     setRejectReason('');
+  };
+
+  // 定时开启/关闭填报
+  const handleSchedule = () => {
+    if (!scheduleTime) { toast.error('请选择执行时间'); return; }
+    onSchedule?.(task.id, { action: scheduleAction, time: scheduleTime });
+    toast.success(`已设置${scheduleAction === 'open' ? '定时开启' : '定时关闭'}：${scheduleTime.replace('T', ' ')}`);
+    setShowSchedule(false);
   };
 
   const handleReturn = () => {
@@ -145,6 +159,14 @@ const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onAppro
           {dueReminder && (
             <span className={`ml-2 rounded px-2 py-0.5 text-xs font-medium ${dueReminder.color}`}>{dueReminder.text}</span>
           )}
+          {task.isOpen === false && (
+            <span className="ml-2 rounded bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600">已关闭填报</span>
+          )}
+          {task.schedule && (
+            <span className="ml-2 rounded bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-700">
+              定时{task.schedule.action === 'open' ? '开启' : '关闭'}：{task.schedule.time.replace('T', ' ')}
+            </span>
+          )}
         </div>
         <div className="flex items-center text-sm text-gray-600">
           <Users className="h-4 w-4 mr-2" />
@@ -162,28 +184,51 @@ const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onAppro
       <div className="border-t border-gray-200 pt-4">
         <div className="flex flex-wrap items-center gap-2">
           {view === 'approver' ? (
-            task.myApprovalStatus === 'pendingApproval' ? (
-              <>
-                <button
-                  onClick={() => onApprove?.(task.id, 'approved')}
-                  className="flex items-center px-3 py-1 text-sm text-green-600 hover:text-green-700 hover:bg-green-50 rounded transition-colors"
-                >
-                  <CheckCircle className="h-4 w-4 mr-1" />
-                  通过
-                </button>
-                <button
-                  onClick={() => { setRejectReason(''); setShowReject(true); }}
-                  className="flex items-center px-3 py-1 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
-                >
-                  <XCircle className="h-4 w-4 mr-1" />
-                  驳回
-                </button>
-              </>
-            ) : (
-              <span className="text-sm text-gray-500">
-                {task.myApprovalStatus === 'approved' ? '已审批通过' : '已驳回'}
-              </span>
-            )
+            <>
+              {task.myApprovalStatus === 'pendingApproval' ? (
+                <>
+                  <button
+                    onClick={() => onApprove?.(task.id, 'approved')}
+                    className="flex items-center px-3 py-1 text-sm text-green-600 hover:text-green-700 hover:bg-green-50 rounded transition-colors"
+                  >
+                    <CheckCircle className="h-4 w-4 mr-1" />
+                    通过
+                  </button>
+                  <button
+                    onClick={() => { setRejectReason(''); setShowReject(true); }}
+                    className="flex items-center px-3 py-1 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+                  >
+                    <XCircle className="h-4 w-4 mr-1" />
+                    驳回
+                  </button>
+                </>
+              ) : (
+                <span className="text-sm text-gray-500">
+                  {task.myApprovalStatus === 'approved' ? '已审批通过' : '已驳回'}
+                </span>
+              )}
+              <button
+                onClick={() => toast.success('已中止审批流程')}
+                className="flex items-center px-3 py-1 text-sm text-red-600 hover:text-red-700 hover:bg-red-50 rounded transition-colors"
+              >
+                <Square className="h-4 w-4 mr-1" />
+                中止
+              </button>
+              <button
+                onClick={() => toast.success('已缓办')}
+                className="flex items-center px-3 py-1 text-sm text-amber-600 hover:text-amber-700 hover:bg-amber-50 rounded transition-colors"
+              >
+                <Pause className="h-4 w-4 mr-1" />
+                缓办
+              </button>
+              <button
+                onClick={() => toast.success('已打开改派经办人（可更换当前节点经办人）')}
+                className="flex items-center px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
+              >
+                <UserCog className="h-4 w-4 mr-1" />
+                改派
+              </button>
+            </>
           ) : view === 'assigned' ? (
             <>
               <Link
@@ -234,6 +279,19 @@ const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onAppro
                   >
                     <GitBranch className="h-4 w-4 mr-1" />
                     审批进度
+                  </button>
+                  <button
+                    onClick={() => { onToggleOpen?.(task.id); toast.success(task.isOpen === false ? '已开启填报' : '已关闭填报'); }}
+                    className={`flex items-center px-3 py-1 text-sm rounded transition-colors ${task.isOpen === false ? 'text-green-600 hover:text-green-700 hover:bg-green-50' : 'text-amber-600 hover:text-amber-700 hover:bg-amber-50'}`}
+                  >
+                    {task.isOpen === false ? '开启填报' : '关闭填报'}
+                  </button>
+                  <button
+                    onClick={() => { setScheduleAction('open'); setScheduleTime(''); setShowSchedule(true); }}
+                    className="flex items-center px-3 py-1 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded transition-colors"
+                  >
+                    <Clock className="h-4 w-4 mr-1" />
+                    定时
                   </button>
                 </>
               )}
@@ -517,6 +575,40 @@ const TaskCard = ({ task, displayStatus, view, onDelete, onReturnFiller, onAppro
             <div className="flex justify-end gap-2 border-t border-gray-200 p-6">
               <button onClick={() => setShowReject(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">取消</button>
               <button onClick={handleConfirmReject} className="rounded-lg bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700">确认驳回</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 定时开启/关闭填报 */}
+      {showSchedule && view === 'creator' && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="w-full max-w-md overflow-hidden rounded-lg bg-white shadow-xl">
+            <div className="border-b border-gray-200 p-6">
+              <h3 className="text-lg font-semibold text-gray-900">定时开启/关闭填报</h3>
+              <p className="mt-1 text-sm text-gray-500">到指定时间自动开启或关闭填报任务</p>
+            </div>
+            <div className="space-y-4 p-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">定时操作</label>
+                <select value={scheduleAction} onChange={(e) => setScheduleAction(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                  <option value="open">定时开启填报</option>
+                  <option value="close">定时关闭填报</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">执行时间</label>
+                <input type="datetime-local" value={scheduleTime} onChange={(e) => setScheduleTime(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+              </div>
+              {task.schedule ? (
+                <p className="text-xs text-gray-500">当前定时：{task.schedule.action === 'open' ? '开启' : '关闭'} · {task.schedule.time.replace('T', ' ')}</p>
+              ) : (
+                <p className="text-xs text-gray-400">尚未设置定时</p>
+              )}
+            </div>
+            <div className="flex justify-end gap-2 border-t border-gray-200 p-6">
+              <button onClick={() => setShowSchedule(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50">取消</button>
+              <button onClick={handleSchedule} className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">确认设置</button>
             </div>
           </div>
         </div>

@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  User,
-  Calendar,
-  Eye,
-  Clock,
-  ArrowRight,
-  Pencil
-} from 'lucide-react';
+import { User, Calendar, Eye, Clock, ArrowRight, Pencil } from 'lucide-react';
 
 const ApprovalCard = ({ approval, onApproval, onEdit }) => {
   const getStepStatus = () => {

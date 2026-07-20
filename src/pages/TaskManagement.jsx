@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../components/ui/dropdown-menu';
-import { Plus, Search, FileText, Table, Grid } from 'lucide-react';
+import { Plus, Search, FileText, Table, Grid, Bell, Users, X, CheckSquare, Square, Building2 } from 'lucide-react';
 import { toast } from 'sonner';
 import TaskCard from '../components/TaskCard';
 import TaskFilters from '../components/TaskFilters';
@@ -77,6 +77,7 @@ const TABS = [
   { key: 'assigned', label: '我需填报' },
   { key: 'mine', label: '我创建的' },
   { key: 'approval', label: '我审批' },
+  { key: 'archived', label: '已归档' },
   { key: 'all', label: '全部' },
 ];
 
@@ -91,6 +92,11 @@ const TaskManagement = () => {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [activeTab, setActiveTab] = useState('assigned');
   const [timeFilter, setTimeFilter] = useState('thisWeek');
+  const [showBatchRemind, setShowBatchRemind] = useState(false);
+  const [remindMode, setRemindMode] = useState('department'); // department | personal
+  const [selectedDepts, setSelectedDepts] = useState([]);
+  const [selectedPersons, setSelectedPersons] = useState([]);
+  const [remindMessage, setRemindMessage] = useState('请尽快完成填报任务，避免影响工作进度。');
 
   const relDay = buildDate();
 
@@ -142,7 +148,7 @@ const TaskManagement = () => {
         { name: '系主任审核', approver: '李主任', status: 'approved' },
         { name: '教务处审核', approver: '王处长', status: 'current' },
       ] },
-    { id: 7, title: '新生信息登记', description: '2026级新生基础信息采集', category: '学生管理', status: 'active', fillStatus: 'pending', createdByMe: true, assignedToMe: false, deadline: relDay(3), participants: 50, completed: 0, createdAt: relDay(-1),
+    { id: 7, title: '新生信息登记', description: '2026级新生基础信息采集', category: '学生管理', status: 'active', fillStatus: 'pending', createdByMe: true, assignedToMe: false, isOpen: false, deadline: relDay(3), participants: 50, completed: 0, createdAt: relDay(-1),
       fillers: [
         { name: '钱多多', department: '计算机系', filled: false },
         { name: '孔融', department: '数学系', filled: false },
@@ -151,6 +157,28 @@ const TaskManagement = () => {
       ] },
     { id: 8, title: '2026期末考试安排', description: '期末考试场地与监考安排', category: '教学管理', status: 'approval', fillStatus: 'pending', createdByMe: false, assignedToMe: false, needsMyApproval: true, myApprovalStatus: 'pendingApproval', deadline: relDay(5), participants: 30, completed: 30, createdAt: relDay(-6) },
     { id: 9, title: '实验室设备登记', description: '实验室新购设备登记', category: '安全管理', status: 'approval', fillStatus: 'pending', createdByMe: false, assignedToMe: false, needsMyApproval: true, myApprovalStatus: 'approved', deadline: relDay(-1), participants: 12, completed: 12, createdAt: relDay(-9) },
+    // 已归档任务
+    { id: 10, title: '2025年度教职工考核', description: '2025年度教职工工作考核数据收集', category: '人事统计', status: 'archived', fillStatus: 'filled', createdByMe: true, assignedToMe: false, isArchived: true, archiveTime: relDay(-30), deadline: relDay(-45), participants: 156, completed: 156, createdAt: relDay(-60),
+      fillers: [
+        { name: '张明', department: '计算机系', filled: true, fillTime: '2025-12-18' },
+        { name: '李华', department: '数学系', filled: true, fillTime: '2025-12-19' },
+        { name: '王芳', department: '物理系', filled: true, fillTime: '2025-12-20' },
+      ],
+      approvalSteps: [
+        { name: '系主任审核', approver: '李主任', status: 'approved' },
+        { name: '教务处审核', approver: '王处长', status: 'approved' },
+        { name: '人事处审核', approver: '赵主任', status: 'approved' },
+      ] },
+    { id: 11, title: '2025秋季学期教学评估', description: '收集教师教学质量评估数据', category: '教学管理', status: 'archived', fillStatus: 'filled', createdByMe: false, assignedToMe: true, isArchived: true, archiveTime: relDay(-50), deadline: relDay(-65), participants: 45, completed: 45, createdAt: relDay(-80) },
+    { id: 12, title: '2025科研项目申报汇总', description: '2025年度科研项目申报材料收集', category: '科研申报', status: 'archived', fillStatus: 'filled', createdByMe: true, assignedToMe: false, isArchived: true, archiveTime: relDay(-90), deadline: relDay(-100), participants: 23, completed: 23, createdAt: relDay(-120),
+      fillers: [
+        { name: '刘老师', department: '计算机系', filled: true, fillTime: '2025-09-15' },
+        { name: '陈老师', department: '物理系', filled: true, fillTime: '2025-09-16' },
+      ],
+      approvalSteps: [
+        { name: '系主任审核', approver: '李主任', status: 'approved' },
+        { name: '科研处审核', approver: '钱处长', status: 'approved' },
+      ] },
   ]);
 
   // 「我需填报」使用填报状态过滤，其余 tab 使用任务状态过滤
@@ -158,19 +186,23 @@ const TaskManagement = () => {
     ? [{ value: 'all', label: '全部' }, { value: 'pending', label: '待填报' }, { value: 'filled', label: '已填报' }]
     : activeTab === 'approval'
       ? [{ value: 'all', label: '全部' }, { value: 'pendingApproval', label: '待审批' }, { value: 'approved', label: '已审批' }]
-      : [{ value: 'all', label: '全部任务' }, { value: 'active', label: '进行中' }, { value: 'completed', label: '已完成' }, { value: 'approval', label: '待审批' }];
+      : activeTab === 'archived'
+        ? [{ value: 'all', label: '全部归档' }, { value: 'createdByMe', label: '我创建的' }, { value: 'assignedToMe', label: '我填报的' }]
+        : [{ value: 'all', label: '全部任务' }, { value: 'active', label: '进行中' }, { value: 'completed', label: '已完成' }, { value: 'approval', label: '待审批' }];
 
   const filteredTasks = tasks.filter((task) => {
     const kw = searchTerm.trim().toLowerCase();
-    const matchTab = activeTab === 'all' ? true
-      : activeTab === 'mine' ? task.createdByMe
-      : activeTab === 'approval' ? task.needsMyApproval
-      : task.assignedToMe;
+    const matchTab = activeTab === 'all' ? !task.isArchived
+      : activeTab === 'mine' ? task.createdByMe && !task.isArchived
+      : activeTab === 'approval' ? task.needsMyApproval && !task.isArchived
+      : activeTab === 'archived' ? task.isArchived
+      : task.assignedToMe && !task.isArchived;
     const statusValue = activeTab === 'assigned' ? task.fillStatus
       : activeTab === 'approval' ? task.myApprovalStatus
+      : activeTab === 'archived' ? (task.createdByMe ? 'createdByMe' : 'assignedToMe')
       : task.status;
-    const matchStatus = selectedFilter === 'all' || statusValue === selectedFilter;
-    const matchTime = isInPeriod(task.deadline, timeFilter);
+    const matchStatus = selectedFilter === 'all' || statusValue === selectedFilter || (activeTab === 'archived' && selectedFilter === 'all');
+    const matchTime = isInPeriod(activeTab === 'archived' ? task.archiveTime : task.deadline, timeFilter);
     const matchSearch = !kw || task.title.toLowerCase().includes(kw) || task.description.toLowerCase().includes(kw);
     return matchTab && matchStatus && matchTime && matchSearch;
   });
@@ -205,6 +237,91 @@ const TaskManagement = () => {
     toast.success(result === 'approved' ? '已审批通过' : '已驳回');
   };
 
+  // 开启/关闭填报（关闭后可重新打开）
+  const handleToggleOpen = (taskId) => {
+    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, isOpen: t.isOpen === false } : t)));
+  };
+
+  // 定时开启/关闭填报
+  const handleSchedule = (taskId, schedule) => {
+    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, schedule } : t)));
+  };
+
+  // 批量催办 - 部门列表
+  const DEPARTMENT_LIST = [
+    { id: 'd1', name: '计算机系', pendingCount: 5, totalCount: 30 },
+    { id: 'd2', name: '数学系', pendingCount: 7, totalCount: 25 },
+    { id: 'd3', name: '物理系', pendingCount: 8, totalCount: 20 },
+    { id: 'd4', name: '化学系', pendingCount: 2, totalCount: 18 },
+    { id: 'd5', name: '生物系', pendingCount: 4, totalCount: 18 },
+    { id: 'd6', name: '外语系', pendingCount: 6, totalCount: 22 },
+    { id: 'd7', name: '中文系', pendingCount: 3, totalCount: 20 },
+    { id: 'd8', name: '经管系', pendingCount: 1, totalCount: 20 },
+  ];
+
+  // 批量催办 - 未填报人员列表
+  const PENDING_PERSONS = [
+    { id: 'p1', name: '王芳', department: '物理系', taskCount: 2, lastActive: '3天前' },
+    { id: 'p2', name: '刘强', department: '化学系', taskCount: 3, lastActive: '5天前' },
+    { id: 'p3', name: '赵静', department: '外语系', taskCount: 1, lastActive: '2天前' },
+    { id: 'p4', name: '钱多多', department: '计算机系', taskCount: 2, lastActive: '1天前' },
+    { id: 'p5', name: '孔融', department: '数学系', taskCount: 2, lastActive: '4天前' },
+    { id: 'p6', name: '曹操', department: '物理系', taskCount: 1, lastActive: '6天前' },
+    { id: 'p7', name: '孙权', department: '化学系', taskCount: 2, lastActive: '3天前' },
+    { id: 'p8', name: '黄磊', department: '计算机系', taskCount: 1, lastActive: '今天' },
+    { id: 'p9', name: '高远', department: '化学系', taskCount: 2, lastActive: '2天前' },
+    { id: 'p10', name: '罗静', department: '生物系', taskCount: 1, lastActive: '1天前' },
+  ];
+
+  const toggleDept = (deptId) => {
+    setSelectedDepts(prev =>
+      prev.includes(deptId) ? prev.filter(id => id !== deptId) : [...prev, deptId]
+    );
+  };
+
+  const togglePerson = (personId) => {
+    setSelectedPersons(prev =>
+      prev.includes(personId) ? prev.filter(id => id !== personId) : [...prev, personId]
+    );
+  };
+
+  const selectAllDepts = () => {
+    if (selectedDepts.length === DEPARTMENT_LIST.length) {
+      setSelectedDepts([]);
+    } else {
+      setSelectedDepts(DEPARTMENT_LIST.map(d => d.id));
+    }
+  };
+
+  const selectAllPersons = () => {
+    if (selectedPersons.length === PENDING_PERSONS.length) {
+      setSelectedPersons([]);
+    } else {
+      setSelectedPersons(PENDING_PERSONS.map(p => p.id));
+    }
+  };
+
+  const handleBatchRemind = () => {
+    if (remindMode === 'department' && selectedDepts.length === 0) {
+      toast.error('请至少选择一个部门');
+      return;
+    }
+    if (remindMode === 'personal' && selectedPersons.length === 0) {
+      toast.error('请至少选择一个人员');
+      return;
+    }
+    const count = remindMode === 'department'
+      ? DEPARTMENT_LIST.filter(d => selectedDepts.includes(d.id)).reduce((s, d) => s + d.pendingCount, 0)
+      : selectedPersons.length;
+    const target = remindMode === 'department'
+      ? `${selectedDepts.length}个部门，共${count}人`
+      : `${selectedPersons.length}人`;
+    toast.success(`催办通知已发送至${target}`);
+    setShowBatchRemind(false);
+    setSelectedDepts([]);
+    setSelectedPersons([]);
+  };
+
   return (
     <div className="space-y-6">
       {/* 页面标题和操作 */}
@@ -213,11 +330,20 @@ const TaskManagement = () => {
           <h1 className="text-2xl font-bold text-gray-900">任务管理</h1>
           <p className="text-gray-600 mt-1">管理和监控所有填报任务</p>
         </div>
-        {(activeTab === 'mine' || activeTab === 'all') && (
-          <div className="mt-4 sm:mt-0">
+        <div className="mt-4 sm:mt-0 flex gap-2">
+          {activeTab === 'mine' && (
+            <button
+              onClick={() => setShowBatchRemind(true)}
+              className="inline-flex items-center px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium"
+            >
+              <Bell className="h-4 w-4 mr-2" />
+              批量催办
+            </button>
+          )}
+          {(activeTab === 'mine' || activeTab === 'all') && (
             <CreateTaskMenu />
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* Tab 切换 */}
@@ -284,6 +410,8 @@ const TaskManagement = () => {
             onDelete={handleDelete}
             onReturnFiller={handleReturnFiller}
             onApprove={handleApprove}
+            onToggleOpen={handleToggleOpen}
+            onSchedule={handleSchedule}
           />
         ))}
       </div>
@@ -294,6 +422,194 @@ const TaskManagement = () => {
           <h3 className="text-lg font-medium text-gray-900 mb-2">暂无任务</h3>
           <p className="text-gray-600 mb-4">没有找到符合条件的任务</p>
           {activeTab === 'mine' && <CreateTaskMenu label="创建第一个任务" />}
+        </div>
+      )}
+
+      {/* 批量催办弹窗 */}
+      {showBatchRemind && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col">
+            {/* 弹窗头部 */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                  <Bell className="h-5 w-5 text-amber-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">批量催办</h3>
+                  <p className="text-sm text-gray-500">选择催办对象，一键发送催办通知</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowBatchRemind(false)}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <X className="h-5 w-5 text-gray-500" />
+              </button>
+            </div>
+
+            {/* 模式切换 */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+                <button
+                  onClick={() => { setRemindMode('department'); setSelectedDepts([]); }}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                    remindMode === 'department'
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  <Building2 className="h-4 w-4" />
+                  按部门催办
+                </button>
+                <button
+                  onClick={() => { setRemindMode('personal'); setSelectedPersons([]); }}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                    remindMode === 'personal'
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-gray-600 hover:text-gray-900'
+                  }`}
+                >
+                  <Users className="h-4 w-4" />
+                  按人员催办
+                </button>
+              </div>
+            </div>
+
+            {/* 催办内容输入 */}
+            <div className="px-6 py-4 border-b border-gray-200">
+              <label className="block text-sm font-medium text-gray-700 mb-2">催办内容</label>
+              <textarea
+                value={remindMessage}
+                onChange={(e) => setRemindMessage(e.target.value)}
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                placeholder="请输入催办内容..."
+              />
+            </div>
+
+            {/* 列表区域 */}
+            <div className="flex-1 overflow-y-auto">
+              {remindMode === 'department' ? (
+                <div className="px-6 py-4">
+                  {/* 部门全选 */}
+                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
+                    <span className="text-sm font-medium text-gray-700">选择部门</span>
+                    <button
+                      onClick={selectAllDepts}
+                      className="text-sm text-blue-600 hover:text-blue-700"
+                    >
+                      {selectedDepts.length === DEPARTMENT_LIST.length ? '取消全选' : '全选'}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {DEPARTMENT_LIST.map((dept) => (
+                      <div
+                        key={dept.id}
+                        onClick={() => toggleDept(dept.id)}
+                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-all ${
+                          selectedDepts.includes(dept.id)
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        {selectedDepts.includes(dept.id) ? (
+                          <CheckSquare className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                        ) : (
+                          <Square className="h-5 w-5 text-gray-400 flex-shrink-0" />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium text-gray-900">{dept.name}</div>
+                          <div className="text-xs text-gray-500 mt-0.5">
+                            未填报 <span className="text-amber-600 font-medium">{dept.pendingCount}</span> / {dept.totalCount}人
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                    <div className="flex items-start gap-2">
+                      <Bell className="h-4 w-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                      <div className="text-sm text-amber-800">
+                        已选 <span className="font-semibold">{selectedDepts.length}</span> 个部门，
+                        共 <span className="font-semibold">
+                          {DEPARTMENT_LIST.filter(d => selectedDepts.includes(d.id)).reduce((s, d) => s + d.pendingCount, 0)}
+                        </span> 名未填报人员
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="px-6 py-4">
+                  {/* 人员全选 */}
+                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
+                    <span className="text-sm font-medium text-gray-700">选择未填报人员</span>
+                    <button
+                      onClick={selectAllPersons}
+                      className="text-sm text-blue-600 hover:text-blue-700"
+                    >
+                      {selectedPersons.length === PENDING_PERSONS.length ? '取消全选' : '全选'}
+                    </button>
+                  </div>
+                  <div className="space-y-2">
+                    {PENDING_PERSONS.map((person) => (
+                      <div
+                        key={person.id}
+                        onClick={() => togglePerson(person.id)}
+                        className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-all ${
+                          selectedPersons.includes(person.id)
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        {selectedPersons.includes(person.id) ? (
+                          <CheckSquare className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                        ) : (
+                          <Square className="h-5 w-5 text-gray-400 flex-shrink-0" />
+                        )}
+                        <div className="w-9 h-9 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-white text-sm font-medium">
+                            {person.name.charAt(0)}
+                          </span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium text-gray-900">{person.name}</div>
+                          <div className="text-xs text-gray-500">{person.department}</div>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <div className="text-sm font-medium text-amber-600">{person.taskCount}个任务</div>
+                          <div className="text-xs text-gray-400">最后活跃 {person.lastActive}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* 弹窗底部 */}
+            <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
+              <div className="text-sm text-gray-500">
+                {remindMode === 'department'
+                  ? `已选 ${selectedDepts.length} 个部门`
+                  : `已选 ${selectedPersons.length} 人`}
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setShowBatchRemind(false)}
+                  className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  取消
+                </button>
+                <button
+                  onClick={handleBatchRemind}
+                  className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium"
+                >
+                  发送催办通知
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
