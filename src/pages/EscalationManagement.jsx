@@ -92,7 +92,7 @@ const EscalationManagement = () => {
   const getStatusBadge = (status) => {
     switch (status) {
       case 'completed':
-        return <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700"><CheckCircle className="mr-1 h-3 w-3" />已完成</span>;
+        return <span className="inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-700"><CheckCircle className="mr-1 h-3 w-3" />已完成</span>;
       case 'escalating':
         return <span className="inline-flex items-center rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700"><ArrowUp className="mr-1 h-3 w-3" />逐级上报中</span>;
       case 'rejected':
@@ -106,7 +106,7 @@ const EscalationManagement = () => {
     switch (status) {
       case 'completed': return <CheckCircle className="h-5 w-5 text-green-500" />;
       case 'rejected': return <XCircle className="h-5 w-5 text-red-500" />;
-      case 'pending': return <div className="h-5 w-5 rounded-full border-2 border-gray-300" />;
+      case 'pending': return <div className="h-5 w-5 rounded-full border-2 border-slate-300" />;
       default: return null;
     }
   };
@@ -116,8 +116,8 @@ const EscalationManagement = () => {
       {/* 页面标题 */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">逐级上报</h1>
-          <p className="text-gray-600 mt-1">管理任务的逐级上报流程，按层级或部门汇总提交</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">逐级上报</h1>
+          <p className="text-slate-600 mt-1">管理任务的逐级上报流程，按层级或部门汇总提交</p>
         </div>
         <button
           onClick={() => setShowConfig(true)}
@@ -130,10 +130,10 @@ const EscalationManagement = () => {
 
       {/* 统计卡片 */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="rounded-lg bg-white p-5 shadow-sm border border-gray-100">
+        <div className="rounded-lg bg-white p-5 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">上报中任务</p>
+              <p className="text-sm text-slate-500">上报中任务</p>
               <p className="text-2xl font-bold text-blue-600 mt-1">{ESCALATION_TASKS.filter(t => t.status === 'escalating').length}</p>
             </div>
             <div className="rounded-full bg-blue-100 p-3">
@@ -141,21 +141,21 @@ const EscalationManagement = () => {
             </div>
           </div>
         </div>
-        <div className="rounded-lg bg-white p-5 shadow-sm border border-gray-100">
+        <div className="rounded-lg bg-white p-5 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">已完成上报</p>
-              <p className="text-2xl font-bold text-green-600 mt-1">{ESCALATION_TASKS.filter(t => t.status === 'completed').length}</p>
+              <p className="text-sm text-slate-500">已完成上报</p>
+              <p className="text-2xl font-bold text-emerald-600 mt-1">{ESCALATION_TASKS.filter(t => t.status === 'completed').length}</p>
             </div>
-            <div className="rounded-full bg-green-100 p-3">
-              <CheckCircle className="h-6 w-6 text-green-600" />
+            <div className="rounded-full bg-emerald-100 p-3">
+              <CheckCircle className="h-6 w-6 text-emerald-600" />
             </div>
           </div>
         </div>
-        <div className="rounded-lg bg-white p-5 shadow-sm border border-gray-100">
+        <div className="rounded-lg bg-white p-5 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">已驳回</p>
+              <p className="text-sm text-slate-500">已驳回</p>
               <p className="text-2xl font-bold text-red-600 mt-1">{ESCALATION_TASKS.filter(t => t.status === 'rejected').length}</p>
             </div>
             <div className="rounded-full bg-red-100 p-3">
@@ -163,10 +163,10 @@ const EscalationManagement = () => {
             </div>
           </div>
         </div>
-        <div className="rounded-lg bg-white p-5 shadow-sm border border-gray-100">
+        <div className="rounded-lg bg-white p-5 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">累计上报数据</p>
+              <p className="text-sm text-slate-500">累计上报数据</p>
               <p className="text-2xl font-bold text-purple-600 mt-1">{ESCALATION_TASKS.reduce((s, t) => s + t.dataCount, 0)}</p>
             </div>
             <div className="rounded-full bg-purple-100 p-3">
@@ -189,7 +189,7 @@ const EscalationManagement = () => {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === tab.key ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${activeTab === tab.key ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
               >
                 {tab.label}
               </button>
@@ -197,16 +197,16 @@ const EscalationManagement = () => {
           </div>
           <div className="flex items-center gap-3">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 value={searchText}
                 onChange={e => setSearchText(e.target.value)}
                 placeholder="搜索任务名称..."
-                className="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm w-60 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm w-60 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
-            <button className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+            <button className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
               <Filter className="mr-1.5 h-4 w-4" />
               筛选
             </button>
@@ -217,14 +217,14 @@ const EscalationManagement = () => {
       {/* 任务列表 */}
       <div className="space-y-3">
         {filteredTasks.map(task => (
-          <div key={task.id} className="rounded-lg bg-white p-5 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+          <div key={task.id} className="rounded-lg bg-white p-5 shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between">
               <div className="flex-1">
                 <div className="flex items-center gap-3">
-                  <h3 className="text-base font-semibold text-gray-900">{task.title}</h3>
+                  <h3 className="text-base font-semibold text-slate-900">{task.title}</h3>
                   {getStatusBadge(task.status)}
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-gray-500">
+                <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-slate-500">
                   <span className="flex items-center"><FileText className="mr-1 h-4 w-4" />模板：{task.template}</span>
                   <span className="flex items-center"><User className="mr-1 h-4 w-4" />提交人：{task.submitter}</span>
                   <span className="flex items-center"><Layers className="mr-1 h-4 w-4" />部门：{task.department}</span>
@@ -234,7 +234,7 @@ const EscalationManagement = () => {
                 {/* 上报进度条 */}
                 <div className="mt-4">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs text-gray-500">上报进度（第 {task.currentLevel} / 共 {task.totalLevels} 级）</span>
+                    <span className="text-xs text-slate-500">上报进度（第 {task.currentLevel} / 共 {task.totalLevels} 级）</span>
                     <span className="text-xs font-medium text-blue-600">{Math.round(task.flow.filter(s => s.status === 'completed').length / task.totalLevels * 100)}%</span>
                   </div>
                   <div className="flex items-center">
@@ -242,10 +242,10 @@ const EscalationManagement = () => {
                       <React.Fragment key={idx}>
                         <div className="flex flex-col items-center">
                           {getStepIcon(step.status)}
-                          <span className="text-xs text-gray-500 mt-1">{step.level}</span>
+                          <span className="text-xs text-slate-500 mt-1">{step.level}</span>
                         </div>
                         {idx < task.flow.length - 1 && (
-                          <div className={`flex-1 h-0.5 mx-2 ${idx < task.flow.findIndex(s => s.status === 'pending' || s.status === 'rejected') ? 'bg-green-500' : 'bg-gray-200'}`} />
+                          <div className={`flex-1 h-0.5 mx-2 ${idx < task.flow.findIndex(s => s.status === 'pending' || s.status === 'rejected') ? 'bg-emerald-500' : 'bg-slate-200'}`} />
                         )}
                       </React.Fragment>
                     ))}
@@ -256,7 +256,7 @@ const EscalationManagement = () => {
               <div className="flex flex-col items-end gap-2 ml-4">
                 <button
                   onClick={() => setSelectedTask(task)}
-                  className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                  className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
                 >
                   查看详情
                   <ChevronRight className="ml-1 h-4 w-4" />
@@ -288,13 +288,13 @@ const EscalationManagement = () => {
       {/* 详情弹窗 */}
       {selectedTask && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+          <div className="w-full max-w-3xl max-h-[85vh] overflow-hidden rounded-xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">上报详情</h3>
-                <p className="text-sm text-gray-500 mt-1">{selectedTask.title}</p>
+                <h3 className="text-lg font-semibold text-slate-900">上报详情</h3>
+                <p className="text-sm text-slate-500 mt-1">{selectedTask.title}</p>
               </div>
-              <button onClick={() => setSelectedTask(null)} className="text-gray-400 hover:text-gray-600">
+              <button onClick={() => setSelectedTask(null)} className="text-slate-400 hover:text-slate-600">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -303,45 +303,45 @@ const EscalationManagement = () => {
               {/* 基本信息 */}
               <div className="mb-6 grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <span className="text-gray-500">模板：</span>
-                  <span className="text-gray-900">{selectedTask.template}</span>
+                  <span className="text-slate-500">模板：</span>
+                  <span className="text-slate-900">{selectedTask.template}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">数据条数：</span>
-                  <span className="text-gray-900">{selectedTask.dataCount} 条</span>
+                  <span className="text-slate-500">数据条数：</span>
+                  <span className="text-slate-900">{selectedTask.dataCount} 条</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">提交人：</span>
-                  <span className="text-gray-900">{selectedTask.submitter}</span>
+                  <span className="text-slate-500">提交人：</span>
+                  <span className="text-slate-900">{selectedTask.submitter}</span>
                 </div>
                 <div>
-                  <span className="text-gray-500">部门：</span>
-                  <span className="text-gray-900">{selectedTask.department}</span>
+                  <span className="text-slate-500">部门：</span>
+                  <span className="text-slate-900">{selectedTask.department}</span>
                 </div>
               </div>
 
               {/* 上报流程时间线 */}
               <div>
-                <h4 className="text-sm font-semibold text-gray-900 mb-4">上报流程</h4>
+                <h4 className="text-sm font-semibold text-slate-900 mb-4">上报流程</h4>
                 <div className="space-y-4">
                   {selectedTask.flow.map((step, idx) => (
                     <div key={idx} className="flex gap-4">
                       <div className="flex flex-col items-center">
-                        <div className={`rounded-full p-1 ${step.status === 'completed' ? 'bg-green-100' : step.status === 'rejected' ? 'bg-red-100' : 'bg-gray-100'}`}>
+                        <div className={`rounded-full p-1 ${step.status === 'completed' ? 'bg-emerald-100' : step.status === 'rejected' ? 'bg-red-100' : 'bg-slate-100'}`}>
                           {getStepIcon(step.status)}
                         </div>
                         {idx < selectedTask.flow.length - 1 && (
-                          <div className={`w-0.5 flex-1 mt-2 ${step.status === 'completed' ? 'bg-green-300' : 'bg-gray-200'}`} />
+                          <div className={`w-0.5 flex-1 mt-2 ${step.status === 'completed' ? 'bg-green-300' : 'bg-slate-200'}`} />
                         )}
                       </div>
                       <div className="flex-1 pb-4">
                         <div className="flex items-center justify-between">
-                          <span className="font-medium text-gray-900 text-sm">{step.level}</span>
-                          {step.time && <span className="text-xs text-gray-400">{step.time}</span>}
+                          <span className="font-medium text-slate-900 text-sm">{step.level}</span>
+                          {step.time && <span className="text-xs text-slate-400">{step.time}</span>}
                         </div>
-                        {step.name && <p className="text-sm text-gray-600 mt-1">处理人：{step.name}</p>}
-                        {step.remark && <p className="text-sm text-gray-500 mt-1">{step.remark}</p>}
-                        {step.status === 'pending' && <p className="text-sm text-gray-400 mt-1">等待处理...</p>}
+                        {step.name && <p className="text-sm text-slate-600 mt-1">处理人：{step.name}</p>}
+                        {step.remark && <p className="text-sm text-slate-500 mt-1">{step.remark}</p>}
+                        {step.status === 'pending' && <p className="text-sm text-slate-400 mt-1">等待处理...</p>}
                       </div>
                     </div>
                   ))}
@@ -350,8 +350,8 @@ const EscalationManagement = () => {
 
               {/* 上报日志 */}
               <div className="mt-6">
-                <h4 className="text-sm font-semibold text-gray-900 mb-3">上报日志</h4>
-                <div className="rounded-lg bg-gray-50 p-4 text-xs text-gray-500 space-y-2 font-mono">
+                <h4 className="text-sm font-semibold text-slate-900 mb-3">上报日志</h4>
+                <div className="rounded-lg bg-slate-50 p-4 text-xs text-slate-500 space-y-2 font-mono">
                   <p>[{selectedTask.submittedAt}] 任务提交，发起逐级上报流程</p>
                   <p>[{selectedTask.submittedAt}] 系统自动生成上报日志编号：LOG-{selectedTask.id.toUpperCase()}</p>
                   {selectedTask.flow.filter(s => s.status === 'completed').map((s, i) => (
@@ -361,10 +361,10 @@ const EscalationManagement = () => {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-6 py-4 bg-gray-50">
+            <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-6 py-4 bg-slate-50">
               <button
                 onClick={() => setSelectedTask(null)}
-                className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100"
+                className="px-4 py-2 text-sm text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-100"
               >
                 关闭
               </button>
@@ -382,17 +382,17 @@ const EscalationManagement = () => {
       {/* 上报流程配置弹窗 */}
       {showConfig && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-xl max-h-[85vh] overflow-hidden rounded-xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-              <h3 className="text-lg font-semibold text-gray-900">上报流程配置</h3>
-              <button onClick={() => setShowConfig(false)} className="text-gray-400 hover:text-gray-600">
+          <div className="w-full max-w-3xl max-h-[85vh] overflow-hidden rounded-xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+              <h3 className="text-lg font-semibold text-slate-900">上报流程配置</h3>
+              <button onClick={() => setShowConfig(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="overflow-y-auto max-h-[65vh] p-6 space-y-5">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">选择模板</label>
-                <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <label className="block text-sm font-medium text-slate-700 mb-2">选择模板</label>
+                <select className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <option>教学评估表</option>
                   <option>科研经费统计表</option>
                   <option>成绩统计表</option>
@@ -401,48 +401,48 @@ const EscalationManagement = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">上报层级</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">上报层级</label>
                 <div className="space-y-2">
                   {[
                     { level: '第一级', name: '系级审核', role: '系主任' },
                     { level: '第二级', name: '院级审核', role: '院长' },
                     { level: '第三级', name: '校级汇总', role: '教务处' },
                   ].map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-3 p-3 border border-gray-200 rounded-lg">
+                    <div key={idx} className="flex items-center gap-3 p-3 border border-slate-200 rounded-lg">
                       <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-medium text-sm">{idx + 1}</div>
                       <div className="flex-1">
-                        <div className="text-sm font-medium text-gray-900">{item.name}</div>
-                        <div className="text-xs text-gray-500">角色：{item.role}</div>
+                        <div className="text-sm font-medium text-slate-900">{item.name}</div>
+                        <div className="text-xs text-slate-500">角色：{item.role}</div>
                       </div>
-                      <button className="text-gray-400 hover:text-red-500 text-sm">删除</button>
+                      <button className="text-slate-400 hover:text-red-500 text-sm">删除</button>
                     </div>
                   ))}
                 </div>
-                <button className="mt-3 w-full py-2 border border-dashed border-gray-300 rounded-lg text-sm text-gray-500 hover:text-blue-600 hover:border-blue-400">
+                <button className="mt-3 w-full py-2 border border-dashed border-slate-300 rounded-lg text-sm text-slate-500 hover:text-blue-600 hover:border-blue-400">
                   + 添加上报节点
                 </button>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">上报规则</label>
+                <label className="block text-sm font-medium text-slate-700 mb-2">上报规则</label>
                 <div className="space-y-2 text-sm">
                   <label className="flex items-center">
                     <input type="checkbox" defaultChecked className="mr-2" />
-                    <span className="text-gray-700">分批汇总上报（按部门分组提交）</span>
+                    <span className="text-slate-700">分批汇总上报（按部门分组提交）</span>
                   </label>
                   <label className="flex items-center">
                     <input type="checkbox" defaultChecked className="mr-2" />
-                    <span className="text-gray-700">自动生成上报日志</span>
+                    <span className="text-slate-700">自动生成上报日志</span>
                   </label>
                   <label className="flex items-center">
                     <input type="checkbox" className="mr-2" />
-                    <span className="text-gray-700">上报截止后自动触发下一级</span>
+                    <span className="text-slate-700">上报截止后自动触发下一级</span>
                   </label>
                 </div>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-gray-200 px-6 py-4 bg-gray-50">
-              <button onClick={() => setShowConfig(false)} className="px-4 py-2 text-sm text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100">取消</button>
+            <div className="flex items-center justify-end gap-3 border-t border-slate-200 px-6 py-4 bg-slate-50">
+              <button onClick={() => setShowConfig(false)} className="px-4 py-2 text-sm text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-100">取消</button>
               <button onClick={() => { toast.success('上报流程配置已保存'); setShowConfig(false); }} className="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700">保存配置</button>
             </div>
           </div>

@@ -99,7 +99,7 @@ const LogicConfigContent = () => {
     <div className="space-y-4">
       {/* 说明 + 操作栏 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-slate-600">
           配置字段联动规则：当某字段满足条件时，对目标字段执行显示 / 隐藏 / 必填 / 只读等动作。
         </p>
         <button
@@ -112,31 +112,31 @@ const LogicConfigContent = () => {
       </div>
 
       {/* 规则列表 */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+      <div className="bg-white rounded-lg shadow-sm border border-slate-200">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-slate-200">
+            <thead className="bg-slate-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">规则名称</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">触发条件</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">执行动作</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">规则名称</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">触发条件</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">执行动作</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">状态</th>
+                <th className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase">操作</th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white divide-y divide-slate-200">
               {rules.map((rule) => (
                 <tr key={rule.id} className={rule.enabled ? '' : 'opacity-60'}>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-slate-900">
                     <span className="inline-flex items-center">
                       <Zap className="h-4 w-4 text-amber-500 mr-2" />
                       {rule.name}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
                     {rule.triggerField} {rule.operator} {rule.operator === '为空' || rule.operator === '不为空' ? '' : `"${rule.value}"`}
                   </td>
-                  <td className="px-6 py-4 text-sm text-gray-600">
+                  <td className="px-6 py-4 text-sm text-slate-600">
                     <span className="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-xs mr-1">{rule.action}</span>
                     {rule.targetFields.join('、')}
                   </td>
@@ -160,8 +160,8 @@ const LogicConfigContent = () => {
           </table>
         </div>
         {rules.length === 0 && (
-          <div className="text-center py-10 text-gray-500">
-            <Zap className="h-8 w-8 mx-auto mb-2 text-gray-300" />
+          <div className="text-center py-10 text-slate-500">
+            <Zap className="h-8 w-8 mx-auto mb-2 text-slate-300" />
             <p className="text-sm">暂无逻辑规则，点击右上角「添加规则」创建</p>
           </div>
         )}
@@ -170,42 +170,42 @@ const LogicConfigContent = () => {
       {/* 添加规则弹窗 */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-lg w-full mx-4">
-            <div className="flex items-center justify-between p-6 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">添加逻辑规则</h3>
-              <button onClick={() => setShowAddModal(false)} className="text-gray-400 hover:text-gray-600">
+          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4">
+            <div className="flex items-center justify-between p-6 border-b border-slate-200">
+              <h3 className="text-lg font-semibold text-slate-900">添加逻辑规则</h3>
+              <button onClick={() => setShowAddModal(false)} className="text-slate-400 hover:text-slate-600">
                 <X className="h-5 w-5" />
               </button>
             </div>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">规则名称</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">规则名称</label>
                 <input
                   type="text"
                   value={newRule.name}
                   onChange={(e) => setNewRule({ ...newRule, name: e.target.value })}
                   placeholder="例如：博士学历显示科研信息"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">触发字段</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">触发字段</label>
                   <select
                     value={newRule.triggerField}
                     onChange={(e) => setNewRule({ ...newRule, triggerField: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     {FIELD_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">条件</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">条件</label>
                   <select
                     value={newRule.operator}
                     onChange={(e) => setNewRule({ ...newRule, operator: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     {OPERATORS.map((o) => <option key={o} value={o}>{o}</option>)}
                   </select>
@@ -214,31 +214,31 @@ const LogicConfigContent = () => {
 
               {needsValue && (
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">条件值</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">条件值</label>
                   <input
                     type="text"
                     value={newRule.value}
                     onChange={(e) => setNewRule({ ...newRule, value: e.target.value })}
                     placeholder="满足该值时触发"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">执行动作</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">执行动作</label>
                 <select
                   value={newRule.action}
                   onChange={(e) => setNewRule({ ...newRule, action: e.target.value })}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 >
                   {ACTIONS.map((a) => <option key={a} value={a}>{a}</option>)}
                 </select>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">目标字段（可多选）</label>
-                <div className="grid grid-cols-2 gap-2 p-3 border border-gray-200 rounded-lg max-h-40 overflow-y-auto">
+                <label className="block text-sm font-medium text-slate-700 mb-2">目标字段（可多选）</label>
+                <div className="grid grid-cols-2 gap-2 p-3 border border-slate-200 rounded-lg max-h-40 overflow-y-auto">
                   {FIELD_OPTIONS.map((f) => (
                     <label key={f} className="flex items-center">
                       <input
@@ -247,16 +247,16 @@ const LogicConfigContent = () => {
                         onChange={() => toggleTarget(f)}
                         className="mr-2"
                       />
-                      <span className="text-sm text-gray-700">{f}</span>
+                      <span className="text-sm text-slate-700">{f}</span>
                     </label>
                   ))}
                 </div>
               </div>
             </div>
-            <div className="flex justify-end space-x-3 px-6 py-4 border-t border-gray-200">
+            <div className="flex justify-end space-x-3 px-6 py-4 border-t border-slate-200">
               <button
                 onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
+                className="px-4 py-2 text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
               >
                 取消
               </button>

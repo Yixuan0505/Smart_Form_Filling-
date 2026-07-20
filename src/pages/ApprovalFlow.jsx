@@ -223,12 +223,12 @@ const ApprovalFlow = () => {
   const canvasRef = useRef(null);
 
   const nodeTypes = [
-    { type: 'start', label: '开始', color: 'bg-green-500' },
+    { type: 'start', label: '开始', color: 'bg-emerald-500' },
     { type: 'approval', label: '审批', color: 'bg-blue-500' },
     { type: 'cc', label: '抄送', color: 'bg-indigo-500' },
     { type: 'form', label: '表单', color: 'bg-pink-500' },
-    { type: 'condition', label: '条件', color: 'bg-yellow-500' },
-    { type: 'end', label: '结束', color: 'bg-gray-500' }
+    { type: 'condition', label: '条件', color: 'bg-amber-500' },
+    { type: 'end', label: '结束', color: 'bg-slate-500' }
   ];
 
   const handleApproval = (approval) => {
@@ -502,8 +502,8 @@ const ApprovalFlow = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">流程中心</h1>
-          <p className="text-gray-600 mt-1">统一管理审批流程、填报流程和文件流转</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">流程中心</h1>
+          <p className="text-slate-600 mt-1">统一管理审批流程、填报流程和文件流转</p>
         </div>
         <button
           onClick={() => { setActiveTab('templates'); setShowCreateModal(true); }}
@@ -520,7 +520,7 @@ const ApprovalFlow = () => {
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`inline-flex items-center px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === tab.key ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+            className={`inline-flex items-center px-4 py-2 rounded-md text-sm font-medium transition-colors ${activeTab === tab.key ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             <tab.icon className="mr-2 h-4 w-4" />
             {tab.label}
@@ -534,14 +534,14 @@ const ApprovalFlow = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="搜索流程模板..."
-                  className="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm w-64 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm w-64 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
-              <button className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+              <button className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                 <Filter className="mr-1.5 h-4 w-4" />
                 筛选
               </button>
@@ -550,27 +550,27 @@ const ApprovalFlow = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {FLOW_TEMPLATES.map(tpl => (
-              <div key={tpl.id} className="bg-white rounded-lg shadow-sm border border-gray-100 p-5 hover:shadow-md transition-shadow">
+              <div key={tpl.id} className="bg-white rounded-lg shadow-sm border border-slate-100 p-5 hover:shadow-md transition-shadow">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-2">
                     <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
                       <GitBranch className="h-5 w-5 text-blue-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">{tpl.name}</h3>
-                      <span className="text-xs text-gray-500">{tpl.type}</span>
+                      <h3 className="font-semibold text-slate-900">{tpl.name}</h3>
+                      <span className="text-xs text-slate-500">{tpl.type}</span>
                     </div>
                   </div>
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${tpl.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${tpl.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}`}>
                     {tpl.status === 'active' ? '启用' : '停用'}
                   </span>
                 </div>
-                <p className="text-sm text-gray-600 mb-3 line-clamp-2">{tpl.description}</p>
-                <div className="flex items-center gap-4 text-xs text-gray-500 mb-4">
+                <p className="text-sm text-slate-600 mb-3 line-clamp-2">{tpl.description}</p>
+                <div className="flex items-center gap-4 text-xs text-slate-500 mb-4">
                   <span className="flex items-center"><Layers className="mr-1 h-3.5 w-3.5" />{tpl.steps} 个节点</span>
                   <span className="flex items-center"><TrendingUp className="mr-1 h-3.5 w-3.5" />{tpl.usageCount} 次使用</span>
                 </div>
-                <div className="flex items-center gap-2 pt-3 border-t border-gray-100">
+                <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
                   <button
                     onClick={() => toast.success(`已基于 "${tpl.name}" 创建新流程`)}
                     className="flex-1 inline-flex items-center justify-center rounded-md bg-blue-50 px-3 py-1.5 text-sm text-blue-600 hover:bg-blue-100"
@@ -580,14 +580,14 @@ const ApprovalFlow = () => {
                   </button>
                   <button
                     onClick={() => toast.success('打开流程设计器')}
-                    className="flex-1 inline-flex items-center justify-center rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+                    className="flex-1 inline-flex items-center justify-center rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
                   >
                     <Eye className="mr-1 h-3.5 w-3.5" />
                     查看
                   </button>
                   <button
                     onClick={() => setShowCreateModal(true)}
-                    className="flex-1 inline-flex items-center justify-center rounded-md border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+                    className="flex-1 inline-flex items-center justify-center rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
                   >
                     <Activity className="mr-1 h-3.5 w-3.5" />
                     编辑
@@ -599,13 +599,13 @@ const ApprovalFlow = () => {
             {/* 新建模板卡片 */}
             <div
               onClick={() => setShowCreateModal(true)}
-              className="bg-white rounded-lg shadow-sm border-2 border-dashed border-gray-200 p-5 hover:border-blue-400 hover:bg-blue-50/30 transition-colors cursor-pointer flex flex-col items-center justify-center min-h-[200px]"
+              className="bg-white rounded-lg shadow-sm border-2 border-dashed border-slate-200 p-5 hover:border-blue-400 hover:bg-blue-50/30 transition-colors cursor-pointer flex flex-col items-center justify-center min-h-[200px]"
             >
-              <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-3">
-                <Plus className="h-6 w-6 text-gray-400" />
+              <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
+                <Plus className="h-6 w-6 text-slate-400" />
               </div>
-              <h3 className="font-medium text-gray-700">新建流程模板</h3>
-              <p className="text-xs text-gray-500 mt-1">图形化设计流程节点</p>
+              <h3 className="font-medium text-slate-700">新建流程模板</h3>
+              <p className="text-xs text-slate-500 mt-1">图形化设计流程节点</p>
             </div>
           </div>
         </div>
@@ -616,10 +616,10 @@ const ApprovalFlow = () => {
         <div className="space-y-4">
           {/* 统计卡片 */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-lg p-5 shadow-sm border border-slate-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">运行中流程</p>
+                  <p className="text-sm text-slate-500">运行中流程</p>
                   <p className="text-2xl font-bold text-blue-600 mt-1">{FLOW_MONITOR_DATA.totalRunning}</p>
                 </div>
                 <div className="rounded-full bg-blue-100 p-3">
@@ -627,21 +627,21 @@ const ApprovalFlow = () => {
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-lg p-5 shadow-sm border border-slate-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">已完成流程</p>
-                  <p className="text-2xl font-bold text-green-600 mt-1">{FLOW_MONITOR_DATA.totalCompleted}</p>
+                  <p className="text-sm text-slate-500">已完成流程</p>
+                  <p className="text-2xl font-bold text-emerald-600 mt-1">{FLOW_MONITOR_DATA.totalCompleted}</p>
                 </div>
-                <div className="rounded-full bg-green-100 p-3">
-                  <CheckCircle className="h-6 w-6 text-green-600" />
+                <div className="rounded-full bg-emerald-100 p-3">
+                  <CheckCircle className="h-6 w-6 text-emerald-600" />
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-lg p-5 shadow-sm border border-slate-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">平均处理时长</p>
+                  <p className="text-sm text-slate-500">平均处理时长</p>
                   <p className="text-2xl font-bold text-purple-600 mt-1">{FLOW_MONITOR_DATA.avgDuration}</p>
                 </div>
                 <div className="rounded-full bg-purple-100 p-3">
@@ -649,10 +649,10 @@ const ApprovalFlow = () => {
                 </div>
               </div>
             </div>
-            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-lg p-5 shadow-sm border border-slate-100">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm text-gray-500">流程完成率</p>
+                  <p className="text-sm text-slate-500">流程完成率</p>
                   <p className="text-2xl font-bold text-orange-600 mt-1">{FLOW_MONITOR_DATA.efficiency}%</p>
                 </div>
                 <div className="rounded-full bg-orange-100 p-3">
@@ -665,46 +665,46 @@ const ApprovalFlow = () => {
           {/* 部门统计 + 实时实例 */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* 部门流程统计 */}
-            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
-              <h3 className="font-semibold text-gray-900 mb-4">各部门流程统计</h3>
+            <div className="bg-white rounded-lg p-5 shadow-sm border border-slate-100">
+              <h3 className="font-semibold text-slate-900 mb-4">各部门流程统计</h3>
               <div className="space-y-3">
                 {FLOW_MONITOR_DATA.departmentStats.map((dept, idx) => (
                   <div key={idx}>
                     <div className="flex items-center justify-between text-sm mb-1">
-                      <span className="text-gray-700 font-medium">{dept.name}</span>
-                      <span className="text-gray-500">运行 {dept.running} / 完成 {dept.completed}</span>
+                      <span className="text-slate-700 font-medium">{dept.name}</span>
+                      <span className="text-slate-500">运行 {dept.running} / 完成 {dept.completed}</span>
                     </div>
-                    <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
                       <div
                         className="h-full bg-gradient-to-r from-blue-500 to-green-500 rounded-full"
                         style={{ width: `${dept.efficiency}%` }}
                       />
                     </div>
-                    <div className="text-right text-xs text-gray-400 mt-0.5">完成率 {dept.efficiency}%</div>
+                    <div className="text-right text-xs text-slate-400 mt-0.5">完成率 {dept.efficiency}%</div>
                   </div>
                 ))}
               </div>
             </div>
 
             {/* 实时流程实例 */}
-            <div className="bg-white rounded-lg p-5 shadow-sm border border-gray-100">
+            <div className="bg-white rounded-lg p-5 shadow-sm border border-slate-100">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-gray-900">实时流程实例</h3>
+                <h3 className="font-semibold text-slate-900">实时流程实例</h3>
                 <button className="text-sm text-blue-600 hover:text-blue-700">查看全部</button>
               </div>
               <div className="space-y-3">
                 {FLOW_MONITOR_DATA.recentInstances.map(ins => (
-                  <div key={ins.id} className="flex items-center justify-between p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors">
+                  <div key={ins.id} className="flex items-center justify-between p-3 rounded-lg bg-slate-50 hover:bg-slate-100 transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className={`w-2 h-2 rounded-full ${ins.status === 'running' ? 'bg-blue-500 animate-pulse' : ins.status === 'completed' ? 'bg-green-500' : 'bg-red-500'}`} />
+                      <div className={`w-2 h-2 rounded-full ${ins.status === 'running' ? 'bg-blue-500 animate-pulse' : ins.status === 'completed' ? 'bg-emerald-500' : 'bg-red-500'}`} />
                       <div>
-                        <div className="text-sm font-medium text-gray-900">{ins.name}</div>
-                        <div className="text-xs text-gray-500">{ins.flow} · {ins.initiator}</div>
+                        <div className="text-sm font-medium text-slate-900">{ins.name}</div>
+                        <div className="text-xs text-slate-500">{ins.flow} · {ins.initiator}</div>
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="text-xs text-gray-500">{ins.currentStep}</div>
-                      <div className="text-xs text-gray-400">{ins.startTime}</div>
+                      <div className="text-xs text-slate-500">{ins.currentStep}</div>
+                      <div className="text-xs text-slate-400">{ins.startTime}</div>
                     </div>
                   </div>
                 ))}
@@ -720,21 +720,21 @@ const ApprovalFlow = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="搜索历史流程..."
-                  className="pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm w-64 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm w-64 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
-              <button className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+              <button className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50">
                 <Filter className="mr-1.5 h-4 w-4" />
                 筛选
               </button>
             </div>
             <button
               onClick={() => toast.success('历史记录已导出')}
-              className="inline-flex items-center rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              className="inline-flex items-center rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
             >
               <Download className="mr-1.5 h-4 w-4" />
               导出
@@ -743,27 +743,27 @@ const ApprovalFlow = () => {
 
           <div className="bg-white rounded-lg shadow-sm overflow-hidden">
             <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
+              <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">流程名称</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">流程模板</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">发起人</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">完成时间</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">耗时</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">结果</th>
-                  <th className="text-left px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                  <th className="text-left px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">流程名称</th>
+                  <th className="text-left px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">流程模板</th>
+                  <th className="text-left px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">发起人</th>
+                  <th className="text-left px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">完成时间</th>
+                  <th className="text-left px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">耗时</th>
+                  <th className="text-left px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">结果</th>
+                  <th className="text-left px-6 py-3 text-xs font-medium text-slate-500 uppercase tracking-wider">操作</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-100">
                 {FLOW_HISTORY.map(item => (
-                  <tr key={item.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{item.name}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{item.flow}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{item.initiator}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{item.completeTime}</td>
-                    <td className="px-6 py-4 text-sm text-gray-600">{item.duration}</td>
+                  <tr key={item.id} className="hover:bg-slate-50">
+                    <td className="px-6 py-4 text-sm font-medium text-slate-900">{item.name}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600">{item.flow}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600">{item.initiator}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600">{item.completeTime}</td>
+                    <td className="px-6 py-4 text-sm text-slate-600">{item.duration}</td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.result === '通过' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                      <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.result === '通过' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}>
                         {item.result === '通过' ? <CheckCircle className="mr-1 h-3 w-3" /> : <XCircle className="mr-1 h-3 w-3" />}
                         {item.result}
                       </span>
@@ -777,7 +777,7 @@ const ApprovalFlow = () => {
                       </button>
                       <button
                         onClick={() => toast.success('流程已复制')}
-                        className="text-gray-600 hover:text-gray-900"
+                        className="text-slate-600 hover:text-slate-900"
                       >
                         复用
                       </button>
@@ -792,15 +792,15 @@ const ApprovalFlow = () => {
 
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-          <div className="w-full max-w-[1240px] rounded-lg bg-white shadow-xl">
-            <div className="flex items-center justify-between border-b border-gray-200 p-6">
-              <h2 className="text-xl font-semibold text-gray-900">{editingId ? '修改审批流程' : '新增审批流程'}</h2>
+          <div className="w-full max-w-[1240px] rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 p-6">
+              <h2 className="text-xl font-semibold text-slate-900">{editingId ? '修改审批流程' : '新增审批流程'}</h2>
               <button
                 onClick={() => {
                   resetCreateForm();
                   setShowCreateModal(false);
                 }}
-                className="text-gray-400 hover:text-gray-600"
+                className="text-slate-400 hover:text-slate-600"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -808,30 +808,30 @@ const ApprovalFlow = () => {
             <div className="max-h-[72vh] space-y-4 overflow-y-auto p-6">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">流程名称</label>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">流程名称</label>
                   <input
                     value={newFlow.taskTitle}
                     onChange={(e) => setNewFlow({ ...newFlow, taskTitle: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
                     placeholder="例如: 学院材料收集审批流程"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-gray-700">创建人</label>
+                  <label className="mb-1 block text-sm font-medium text-slate-700">创建人</label>
                   <input
                     value={newFlow.submitter}
                     onChange={(e) => setNewFlow({ ...newFlow, submitter: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
                     placeholder="例如: 张老师"
                   />
                 </div>
               </div>
 
-              <div className="rounded-lg border border-gray-200">
-                <div className="flex flex-col gap-3 border-b border-gray-200 p-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="rounded-lg border border-slate-200">
+                <div className="flex flex-col gap-3 border-b border-slate-200 p-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <h3 className="font-medium text-gray-900">流程节点画布</h3>
-                    <p className="mt-1 text-sm text-gray-500">拖动画布中的节点调整位置，选择节点后可在右侧配置名称和审批人。</p>
+                    <h3 className="font-medium text-slate-900">流程节点画布</h3>
+                    <p className="mt-1 text-sm text-slate-500">拖动画布中的节点调整位置，选择节点后可在右侧配置名称和审批人。</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <button
@@ -845,7 +845,7 @@ const ApprovalFlow = () => {
                     <button
                       type="button"
                       onClick={() => addCanvasNode('condition')}
-                      className="inline-flex items-center rounded-md bg-yellow-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-yellow-600"
+                      className="inline-flex items-center rounded-md bg-amber-500 px-3 py-1.5 text-sm font-medium text-white hover:bg-amber-600"
                     >
                       <Plus className="mr-1 h-4 w-4" />
                       条件
@@ -872,7 +872,7 @@ const ApprovalFlow = () => {
                 <div className="grid min-h-[420px] grid-cols-1 lg:grid-cols-[1fr_280px]">
                   <div
                     ref={canvasRef}
-                    className="relative min-h-[420px] overflow-auto bg-gray-50"
+                    className="relative min-h-[420px] overflow-auto bg-slate-50"
                     style={{
                       backgroundImage: 'radial-gradient(circle, #ddd 1px, transparent 1px)',
                       backgroundSize: '20px 20px'
@@ -894,31 +894,31 @@ const ApprovalFlow = () => {
                     </div>
                   </div>
 
-                  <aside className="border-t border-gray-200 bg-white p-4 lg:border-l lg:border-t-0">
+                  <aside className="border-t border-slate-200 bg-white p-4 lg:border-l lg:border-t-0">
                     {selectedNode ? (
                       <div className="space-y-4">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-medium text-gray-900">节点配置</h4>
+                          <h4 className="font-medium text-slate-900">节点配置</h4>
                           <button
                             type="button"
                             onClick={() => setSelectedNode(null)}
-                            className="text-gray-400 hover:text-gray-600"
+                            className="text-slate-400 hover:text-slate-600"
                           >
                             <X className="h-4 w-4" />
                           </button>
                         </div>
                         <div>
-                          <label className="mb-1 block text-sm font-medium text-gray-700">节点名称</label>
+                          <label className="mb-1 block text-sm font-medium text-slate-700">节点名称</label>
                           <input
                             value={selectedNode.label || ''}
                             onChange={(e) => updateSelectedNode({ label: e.target.value })}
                             disabled={selectedNode.type === 'start' || selectedNode.type === 'end'}
-                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm disabled:bg-gray-100"
+                            className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
                           />
                         </div>
                         {selectedNode.type === 'approval' && (
                           <div>
-                            <label className="mb-1 block text-sm font-medium text-gray-700">审批人/负责人</label>
+                            <label className="mb-1 block text-sm font-medium text-slate-700">审批人/负责人</label>
                             <select
                               value={
                                 APPROVER_OPTIONS.some((item) => item.value === selectedNode.config?.approver)
@@ -928,7 +928,7 @@ const ApprovalFlow = () => {
                               onChange={(e) => updateSelectedNode({
                                 config: { ...(selectedNode.config || {}), approver: e.target.value }
                               })}
-                              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                             >
                               <option value="" disabled>请选择负责人</option>
                               {APPROVER_OPTIONS.map((item) => (
@@ -941,7 +941,7 @@ const ApprovalFlow = () => {
                         )}
                         {selectedNode.type === 'cc' && (
                           <div>
-                            <label className="mb-1 block text-sm font-medium text-gray-700">抄送人</label>
+                            <label className="mb-1 block text-sm font-medium text-slate-700">抄送人</label>
                             <input
                               type="text"
                               value={selectedNode.config?.ccUsers || ''}
@@ -949,17 +949,17 @@ const ApprovalFlow = () => {
                                 config: { ...(selectedNode.config || {}), ccUsers: e.target.value }
                               })}
                               placeholder="请输入抄送人，多人用逗号分隔"
-                              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                              className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                             />
-                            <p className="mt-1 text-xs text-gray-400">抄送人仅知晓流程，不参与审批</p>
+                            <p className="mt-1 text-xs text-slate-400">抄送人仅知晓流程，不参与审批</p>
                           </div>
                         )}
-                        <div className="rounded-md bg-gray-50 p-3 text-sm text-gray-600">
+                        <div className="rounded-md bg-slate-50 p-3 text-sm text-slate-600">
                           类型: {nodeTypes.find((item) => item.type === selectedNode.type)?.label || '审批'}
                         </div>
                       </div>
                     ) : (
-                      <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center text-gray-500">
+                      <div className="flex h-full min-h-[240px] flex-col items-center justify-center text-center text-slate-500">
                         <Clock className="mb-2 h-10 w-10" />
                         <p>选择一个节点进行配置</p>
                       </div>
@@ -968,13 +968,13 @@ const ApprovalFlow = () => {
                 </div>
               </div>
             </div>
-            <div className="flex items-center justify-end gap-3 border-t border-gray-200 p-6">
+            <div className="flex items-center justify-end gap-3 border-t border-slate-200 p-6">
               <button
                 onClick={() => {
                   resetCreateForm();
                   setShowCreateModal(false);
                 }}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 取消
               </button>

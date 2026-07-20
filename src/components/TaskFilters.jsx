@@ -11,11 +11,11 @@ const TaskFilters = ({ selectedFilter, onFilterChange, filters }) => {
 
   return (
     <div className="flex items-center space-x-2">
-      <Filter className="h-4 w-4 text-gray-400" />
+      <Filter className="h-4 w-4 text-slate-400" />
       <select
         value={selectedFilter}
         onChange={(e) => onFilterChange(e.target.value)}
-        className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
       >
         {list.map((filter) => (
           <option key={filter.value} value={filter.value}>

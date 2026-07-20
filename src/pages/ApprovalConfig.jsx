@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { GitBranch, Plus, Trash2, Save, RotateCcw, HelpCircle, X } from 'lucide-react';
+import { GitBranch, Plus, Trash2, Save, RotateCcw, HelpCircle, X, ArrowLeft } from 'lucide-react';
 
 const ApprovalConfig = () => {
   const [workflows, setWorkflows] = useState([
@@ -30,11 +30,11 @@ const ApprovalConfig = () => {
 
   // 节点类型定义
   const nodeTypes = [
-    { type: 'start', label: '开始', color: 'bg-green-500' },
+    { type: 'start', label: '开始', color: 'bg-emerald-500' },
     { type: 'approval', label: '审批', color: 'bg-blue-500' },
     { type: 'form', label: '表单', color: 'bg-pink-500' },
-    { type: 'condition', label: '条件', color: 'bg-yellow-500' },
-    { type: 'end', label: '结束', color: 'bg-gray-500' }
+    { type: 'condition', label: '条件', color: 'bg-amber-500' },
+    { type: 'end', label: '结束', color: 'bg-slate-500' }
   ];
 
   // 处理节点拖拽开始
@@ -211,34 +211,37 @@ const ApprovalConfig = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-100">
+    <div className="flex flex-col h-screen bg-slate-100 -m-6 lg:-m-8">
       {/* 顶部工具栏 */}
-      <header className="bg-white shadow-sm px-4 py-2 flex items-center justify-between border-b border-gray-200">
+      <header className="bg-white shadow-sm px-5 py-3 flex items-center justify-between border-b border-slate-200">
         <div className="flex items-center space-x-4">
-          <button 
+          <button
             onClick={() => window.history.back()}
-            className="text-blue-500 hover:text-blue-700"
+            className="btn-outline px-3 py-1.5 text-xs"
           >
+            <ArrowLeft className="h-3.5 w-3.5" />
             返回
           </button>
-          <h1 className="text-lg font-medium text-gray-800">审批流程配置</h1>
+          <h1 className="text-base font-bold text-slate-900 tracking-tight">
+            审批流程配置 <span className="text-slate-300 font-mono text-xs ml-1">/ APPROVAL CONFIG</span>
+          </h1>
           <button className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-xs">
             1
           </button>
         </div>
         <div className="flex items-center space-x-2">
-          <button className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800 flex items-center">
+          <button className="px-3 py-1.5 text-sm text-slate-600 hover:text-slate-800 flex items-center rounded-lg hover:bg-slate-100 transition-colors">
             <Trash2 className="h-4 w-4 mr-1" />
             删除流程
           </button>
-          <button 
+          <button
             onClick={saveWorkflow}
-            className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800 flex items-center"
+            className="btn-primary px-3 py-1.5 text-xs"
           >
-            <Save className="h-4 w-4 mr-1" />
+            <Save className="h-3.5 w-3.5" />
             保存
           </button>
-          <button className="px-3 py-1 text-sm text-gray-600 hover:text-gray-800 border border-blue-500 text-blue-500 rounded">
+          <button className="px-3 py-1.5 text-sm border border-blue-500 text-blue-500 rounded-lg hover:bg-blue-50 transition-colors">
             取消发布
           </button>
         </div>
@@ -248,7 +251,7 @@ const ApprovalConfig = () => {
         {/* 中间画布区域 - 扩展以填充空间 */}
         <main 
           ref={canvasRef}
-          className="flex-1 bg-gray-50 relative overflow-auto"
+          className="flex-1 bg-slate-50 relative overflow-auto"
           style={{ 
             backgroundImage: 'radial-gradient(circle, #ddd 1px, transparent 1px)',
             backgroundSize: '20px 20px'
@@ -278,24 +281,24 @@ const ApprovalConfig = () => {
         </main>
 
         {/* 右侧配置面板 - 调整宽度以更好地利用空间 */}
-        <aside className="w-1/3 bg-white border-l border-gray-200 p-4 overflow-y-auto">
+        <aside className="w-1/3 bg-white border-l border-slate-200 p-4 overflow-y-auto">
           {selectedNode ? (
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-medium text-gray-800">{selectedNode.label || '未命名节点'}</h3>
+                <h3 className="font-medium text-slate-800">{selectedNode.label || '未命名节点'}</h3>
                 <button 
                   onClick={() => setSelectedNode(null)}
-                  className="text-gray-400 hover:text-gray-600"
+                  className="text-slate-400 hover:text-slate-600"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
               
-              <div className="mb-4 border-b border-gray-200">
+              <div className="mb-4 border-b border-slate-200">
                 <ul className="flex">
                   <li className="mr-4 pb-2 border-b-2 border-blue-500 text-blue-500 font-medium">基础设置</li>
-                  <li className="mr-4 pb-2 text-gray-500">表单权限</li>
-                  <li className="pb-2 text-gray-500">高级设置</li>
+                  <li className="mr-4 pb-2 text-slate-500">表单权限</li>
+                  <li className="pb-2 text-slate-500">高级设置</li>
                 </ul>
               </div>
               
@@ -303,7 +306,7 @@ const ApprovalConfig = () => {
                 {selectedNode.type === 'approval' && (
                   <>
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">审批人</label>
+                      <label className="block text-sm font-medium text-slate-700 mb-1">审批人</label>
                       <input 
                         type="text" 
                         value={selectedNode.config?.approver || ''}
@@ -322,34 +325,34 @@ const ApprovalConfig = () => {
                             config: newConfig
                           }));
                         }}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm" 
+                        className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm" 
                       />
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">多人审批时采用的审批方式</label>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">多人审批时采用的审批方式</label>
                       <div className="space-y-2">
                         <label className="flex items-center">
                           <input type="radio" name="approval-type" className="mr-2" />
-                          <span className="text-sm text-gray-700">会签(须所有审批人同意)</span>
+                          <span className="text-sm text-slate-700">会签(须所有审批人同意)</span>
                         </label>
                         <label className="flex items-center">
                           <input type="radio" name="approval-type" className="mr-2" defaultChecked />
-                          <span className="text-sm text-gray-700">或签(一名审批人处理即可)</span>
+                          <span className="text-sm text-slate-700">或签(一名审批人处理即可)</span>
                         </label>
                       </div>
                     </div>
                     
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">审批人为空时</label>
+                      <label className="block text-sm font-medium text-slate-700 mb-2">审批人为空时</label>
                       <div className="space-y-2">
                         <label className="flex items-center">
                           <input type="radio" name="empty-approval" className="mr-2" />
-                          <span className="text-sm text-gray-700">自动完成</span>
+                          <span className="text-sm text-slate-700">自动完成</span>
                         </label>
                         <label className="flex items-center">
                           <input type="radio" name="empty-approval" className="mr-2" defaultChecked />
-                          <span className="text-sm text-gray-700">自动转交流程实例管理员</span>
+                          <span className="text-sm text-slate-700">自动转交流程实例管理员</span>
                         </label>
                       </div>
                     </div>
@@ -357,25 +360,24 @@ const ApprovalConfig = () => {
                 )}
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">消息通知类型</label>
-                  <select className="w-full px-3 py-2 border border-gray-300 rounded-md text-sm">
+                  <label className="block text-sm font-medium text-slate-700 mb-1">消息通知类型</label>
+                  <select className="w-full px-3 py-2 border border-slate-300 rounded-md text-sm">
                     <option>请选择</option>
                     <option>邮件通知</option>
-                    <option>短信通知</option>
                     <option>系统通知</option>
                   </select>
                 </div>
                 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-gray-700">数据变更日志</span>
+                  <span className="text-sm font-medium text-slate-700">数据变更日志</span>
                   <label className="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" className="sr-only peer" />
-                    <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                   </label>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">按钮配置</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">按钮配置</label>
                   <button className="w-full py-2 border border-blue-500 text-blue-500 rounded-md text-sm flex items-center justify-center">
                     <Plus className="h-4 w-4 mr-1" />
                     自定义按钮
@@ -391,7 +393,7 @@ const ApprovalConfig = () => {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center h-full text-gray-500">
+            <div className="flex flex-col items-center justify-center h-full text-slate-500">
               <GitBranch className="h-12 w-12 mb-2" />
               <p>选择一个节点进行配置</p>
             </div>
@@ -402,17 +404,17 @@ const ApprovalConfig = () => {
       {/* 添加新工作流模态框 */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+          <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4">
             <div className="p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">新建审批流程</h3>
+              <h3 className="text-lg font-semibold text-slate-900 mb-4">新建审批流程</h3>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">流程名称</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1">流程名称</label>
                   <input
                     type="text"
                     value={newWorkflowName}
                     onChange={(e) => setNewWorkflowName(e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                     placeholder="请输入流程名称"
                   />
                 </div>
@@ -420,7 +422,7 @@ const ApprovalConfig = () => {
               <div className="flex justify-end space-x-3 mt-6">
                 <button
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
+                  className="px-4 py-2 text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50"
                 >
                   取消
                 </button>

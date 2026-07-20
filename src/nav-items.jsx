@@ -3,7 +3,7 @@ import FillUserConfig from './pages/FillUserConfig.jsx';
 import LogicConfig from './pages/LogicConfig.jsx';
 import TaskDetail from './pages/TaskDetail.jsx';
 import ApprovalDetail from './pages/ApprovalDetail.jsx';
-import { HomeIcon, FileText, Edit3, GitBranch, BarChart3, Table, Users, Settings, LayoutTemplate, FolderOpen, ShieldCheck, ScrollText } from 'lucide-react';
+import { HomeIcon, FileText, Edit3, GitBranch, BarChart3, Table, Users, Settings, LayoutTemplate, FolderOpen, ShieldCheck, ScrollText, Database } from 'lucide-react';
 import Index from './pages/Index.jsx';
 import TaskManagement from './pages/TaskManagement.jsx';
 import TemplateManagement from './pages/TemplateManagement.jsx';
@@ -15,6 +15,9 @@ import ApprovalFlow from './pages/ApprovalFlow.jsx';
 import Statistics from './pages/Statistics.jsx';
 import ExcelDesigner from './pages/ExcelDesigner.jsx';
 import AuditLog from './pages/AuditLog.jsx';
+import PersonalDataCenter from './pages/PersonalDataCenter.jsx';
+import FillMap from './pages/FillMap.jsx';
+import EscalationManagement from './pages/EscalationManagement.jsx';
 import Layout from './components/Layout.jsx';
 
 /**
@@ -70,6 +73,12 @@ export const navItems = [
     page: <Layout><DocumentCenter /></Layout>,
   },
   {
+    title: "个人数据中心",
+    to: "/personal-data",
+    icon: <Database className="h-4 w-4" />,
+    page: <Layout><PersonalDataCenter /></Layout>,
+  },
+  {
     title: "权限中心",
     to: "/permissions",
     icon: <ShieldCheck className="h-4 w-4" />,
@@ -92,6 +101,18 @@ export const navItems = [
     to: "/statistics",
     icon: <BarChart3 className="h-4 w-4" />,
     page: <Layout><Statistics /></Layout>,
+  },
+  {
+    title: "填报地图",
+    to: "/fill-map",
+    icon: <BarChart3 className="h-4 w-4" />,
+    page: <Layout><FillMap /></Layout>,
+  },
+  {
+    title: "逐级上报",
+    to: "/escalation",
+    icon: <BarChart3 className="h-4 w-4" />,
+    page: <Layout><EscalationManagement /></Layout>,
   },
   {
     title: "日志审计",

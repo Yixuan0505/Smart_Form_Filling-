@@ -6,6 +6,8 @@ import FillUserConfigContent from '../components/FillUserConfigContent';
 import LogicConfigContent from '../components/LogicConfigContent';
 import BasicInfo from '../components/BasicInfo';
 import ExcelPicker from '../components/ExcelPicker';
+import { load, save, uid, logAudit, exportToExcel } from '@/lib/store';
+import { toast } from 'sonner';
 const ExcelDesigner = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -45,6 +47,50 @@ const ExcelDesigner = () => {
   const applyExcelTemplate = ({ name, sheets }) => {
     setExcelData((prev) => ({ ...prev, sheets, currentSheet: sheets[0]?.id || 1 }));
     setBasicInfo((prev) => ({ ...prev, name: name || prev.name }));
+  };
+
+  // 导出 Excel：把当前 sheets 真实生成 .xlsx 文件下载
+  const handleExportExcel = async () => {
+    try {
+      const firstSheet = excelData.sheets[0];
+      if (!firstSheet) { toast.error('无可导出的数据'); return; }
+      // 将二维数组数据转为行对象（用列号作 key）
+      const rows = firstSheet.data.filter((r) => r.some((c) => c !== ''));
+      if (rows.length === 0) { toast.error('表格无内容，无法导出'); return; }
+      const headers = {};
+      firstSheet.data[0].forEach((c, i) => { headers['col' + i] = c || `列${i + 1}`; });
+      const objRows = rows.slice(1).map((r) => {
+        const o = {};
+        r.forEach((c, i) => { o['col' + i] = c; });
+        return o;
+      });
+      await exportToExcel((basicInfo.name || excelData.title || 'Excel导出'), objRows, headers);
+      logAudit({ module: 'Excel设计器', action: '导出', target: basicInfo.name || excelData.title });
+      toast.success('Excel 已导出');
+    } catch (e) {
+      console.error(e);
+      toast.error('导出失败：' + e.message);
+    }
+  };
+
+  // 保存为模板（写入模板库）
+  const handleSaveTemplate = () => {
+    const templates = load('smart-form-templates', []);
+    const tpl = {
+      id: uid('tpl'),
+      name: (basicInfo.name || excelData.title || '未命名') + '模板',
+      type: mode === 'horizontal' ? 'excel-horizontal' : 'excel-table',
+      desc: basicInfo.desc || '',
+      category: basicInfo.category || '通用',
+      sheets: excelData.sheets,
+      createdAt: new Date().toISOString(),
+      createdBy: '当前用户',
+    };
+    templates.unshift(tpl);
+    save('smart-form-templates', templates);
+    save('current-excel-config', { ...excelData, basicInfo, savedAt: new Date().toISOString() });
+    logAudit({ module: '模板管理', action: '保存模板', target: tpl.name });
+    toast.success(`模板「${tpl.name}」已保存到模板库`);
   };
 
   const currentSheet = excelData.sheets.find(sheet => sheet.id === excelData.currentSheet);
@@ -96,7 +142,7 @@ const ExcelDesigner = () => {
     return (
       <td
         key={col}
-        className={`border border-gray-300 p-2 min-w-[100px] h-8 ${
+        className={`border border-slate-300 p-2 min-w-[100px] h-8 ${
           isSelected ? 'bg-blue-100 border-blue-500' : 'bg-white'
         }`}
         onClick={() => setSelectedCell({ row, col })}
@@ -117,33 +163,39 @@ const ExcelDesigner = () => {
       {/* 页面标题和操作 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
             {mode ? `${modeLabel}填报` : 'Excel设计器'}
           </h1>
-          <p className="text-gray-600 mt-1">设计{modeLabel}格式的填报模板</p>
+          <p className="text-slate-500 text-sm mt-1">设计{modeLabel}格式的填报模板</p>
         </div>
         <div className="mt-4 sm:mt-0 flex space-x-3">
           <button
             onClick={() => navigate(-1)}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             返回
           </button>
           <button
             onClick={() => setShowPreview(!showPreview)}
-            className="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            className="inline-flex items-center px-4 py-2 border border-slate-300 text-slate-700 rounded-lg hover:bg-slate-50 transition-colors"
           >
             <Eye className="h-4 w-4 mr-2" />
             {showPreview ? '编辑模式' : '预览模式'}
           </button>
           {!fromTemplate && (
-            <button className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+            <button
+              onClick={handleExportExcel}
+              className="inline-flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
+            >
               <Download className="h-4 w-4 mr-2" />
               导出Excel
             </button>
           )}
-          <button className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+          <button
+            onClick={handleSaveTemplate}
+            className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
             <Save className="h-4 w-4 mr-2" />
             保存模板
           </button>
@@ -151,14 +203,14 @@ const ExcelDesigner = () => {
       </div>
 
       {/* 标签页切换 */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="flex border-b border-gray-200">
+      <div className="bg-white rounded-lg shadow-sm border border-slate-200">
+        <div className="flex border-b border-slate-200">
           <button
             onClick={() => setActiveTab('basic')}
             className={`px-6 py-3 text-sm font-medium border-b-2 ${
               activeTab === 'basic'
                 ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             基础信息
@@ -168,7 +220,7 @@ const ExcelDesigner = () => {
             className={`px-6 py-3 text-sm font-medium border-b-2 ${
               activeTab === 'design'
                 ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             Excel设计
@@ -178,7 +230,7 @@ const ExcelDesigner = () => {
             className={`px-6 py-3 text-sm font-medium border-b-2 ${
               activeTab === 'users'
                 ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             填报人员配置
@@ -188,7 +240,7 @@ const ExcelDesigner = () => {
             className={`px-6 py-3 text-sm font-medium border-b-2 ${
               activeTab === 'approval'
                 ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             审批流程配置
@@ -198,7 +250,7 @@ const ExcelDesigner = () => {
             className={`px-6 py-3 text-sm font-medium border-b-2 ${
               activeTab === 'logic'
                 ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             逻辑配置
@@ -223,48 +275,48 @@ const ExcelDesigner = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* 工具栏 */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4">工具栏</h3>
+          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4">工具栏</h3>
             <div className="space-y-3">
-              <button className="w-full flex items-center p-3 text-left border border-gray-200 rounded-lg hover:bg-gray-50">
-                <Table className="h-5 w-5 text-gray-500 mr-3" />
+              <button className="w-full flex items-center p-3 text-left border border-slate-200 rounded-lg hover:bg-slate-50">
+                <Table className="h-5 w-5 text-slate-500 mr-3" />
                 <span className="text-sm font-medium">插入表格</span>
               </button>
-              <button className="w-full flex items-center p-3 text-left border border-gray-200 rounded-lg hover:bg-gray-50">
-                <Grid className="h-5 w-5 text-gray-500 mr-3" />
+              <button className="w-full flex items-center p-3 text-left border border-slate-200 rounded-lg hover:bg-slate-50">
+                <Grid className="h-5 w-5 text-slate-500 mr-3" />
                 <span className="text-sm font-medium">合并单元格</span>
               </button>
-              <button className="w-full flex items-center p-3 text-left border border-gray-200 rounded-lg hover:bg-gray-50">
-                <FileSpreadsheet className="h-5 w-5 text-gray-500 mr-3" />
+              <button className="w-full flex items-center p-3 text-left border border-slate-200 rounded-lg hover:bg-slate-50">
+                <FileSpreadsheet className="h-5 w-5 text-slate-500 mr-3" />
                 <span className="text-sm font-medium">导入Excel</span>
               </button>
             </div>
           </div>
 
           {/* 属性面板 */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mt-6">
-            <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6 mt-6">
+            <h3 className="text-lg font-semibold text-slate-900 mb-4 flex items-center">
               <Settings className="h-5 w-5 mr-2" />
               单元格属性
             </h3>
             {selectedCell ? (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     单元格位置
                   </label>
                   <input
                     type="text"
                     value={`${String.fromCharCode(65 + selectedCell.col)}${selectedCell.row + 1}`}
                     disabled
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50"
+                    className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-slate-50"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     数据类型
                   </label>
-                  <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="text">文本</option>
                     <option value="number">数字</option>
                     <option value="date">日期</option>
@@ -272,10 +324,10 @@ const ExcelDesigner = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     验证规则
                   </label>
-                  <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <select className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="none">无</option>
                     <option value="required">必填</option>
                     <option value="email">邮箱</option>
@@ -284,14 +336,14 @@ const ExcelDesigner = () => {
                 </div>
               </div>
             ) : (
-              <p className="text-gray-500 text-sm">请选择一个单元格来编辑属性</p>
+              <p className="text-slate-500 text-sm">请选择一个单元格来编辑属性</p>
             )}
           </div>
         </div>
 
         {/* Excel表格区域 */}
         <div className="lg:col-span-3">
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
             {/* 工作表标签 */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
@@ -302,7 +354,7 @@ const ExcelDesigner = () => {
                     className={`px-4 py-2 text-sm font-medium rounded-t-lg border-b-2 ${
                       sheet.id === currentSheet.id
                         ? 'bg-blue-50 text-blue-700 border-blue-500'
-                        : 'text-gray-600 hover:text-gray-900 border-transparent'
+                        : 'text-slate-600 hover:text-slate-900 border-transparent'
                     }`}
                   >
                     {sheet.name}
@@ -310,7 +362,7 @@ const ExcelDesigner = () => {
                 ))}
                 <button
                   onClick={addSheet}
-                  className="p-2 text-gray-400 hover:text-gray-600 border border-gray-300 rounded-lg"
+                  className="p-2 text-slate-400 hover:text-slate-600 border border-slate-300 rounded-lg"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -318,13 +370,13 @@ const ExcelDesigner = () => {
             </div>
 
             {/* Excel表格 */}
-            <div className="overflow-auto border border-gray-300 rounded-lg">
+            <div className="overflow-auto border border-slate-300 rounded-lg">
               <table className="min-w-full">
                 <thead>
                   <tr>
-                    <th className="border border-gray-300 p-2 bg-gray-50 w-8"></th>
+                    <th className="border border-slate-300 p-2 bg-slate-50 w-8"></th>
                     {Array.from({ length: currentSheet.cols }, (_, col) => (
-                      <th key={col} className="border border-gray-300 p-2 bg-gray-50 text-center font-medium">
+                      <th key={col} className="border border-slate-300 p-2 bg-slate-50 text-center font-medium">
                         {String.fromCharCode(65 + col)}
                       </th>
                     ))}
@@ -333,7 +385,7 @@ const ExcelDesigner = () => {
                 <tbody>
                   {Array.from({ length: currentSheet.rows }, (_, row) => (
                     <tr key={row}>
-                      <th className="border border-gray-300 p-2 bg-gray-50 text-center font-medium">
+                      <th className="border border-slate-300 p-2 bg-slate-50 text-center font-medium">
                         {row + 1}
                       </th>
                       {Array.from({ length: currentSheet.cols }, (_, col) => renderCell(row, col))}

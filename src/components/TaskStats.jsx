@@ -66,9 +66,9 @@ const TaskStats = ({ task }) => {
   ];
 
   return (
-    <div className="space-y-5 rounded-lg border border-gray-200 p-5">
+    <div className="space-y-5 rounded-lg border border-slate-200 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="flex items-center text-sm font-semibold text-gray-900">
+        <h4 className="flex items-center text-sm font-semibold text-slate-900">
           <BarChart3 className="mr-2 h-4 w-4 text-blue-600" />
           填报统计
         </h4>
@@ -78,7 +78,7 @@ const TaskStats = ({ task }) => {
               key={t.k}
               onClick={() => setDim(t.k)}
               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
-                dim === t.k ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                dim === t.k ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
               {t.l}
@@ -89,16 +89,16 @@ const TaskStats = ({ task }) => {
 
       {/* 统计卡片 */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-lg bg-green-50 p-3 text-center">
-          <p className="text-xs text-gray-500">已填报</p>
-          <p className="mt-1 text-xl font-bold text-green-600">{filled.length}</p>
+        <div className="rounded-lg bg-emerald-50 p-3 text-center">
+          <p className="text-xs text-slate-500">已填报</p>
+          <p className="mt-1 text-xl font-bold text-emerald-600">{filled.length}</p>
         </div>
         <div className="rounded-lg bg-red-50 p-3 text-center">
-          <p className="text-xs text-gray-500">未完成</p>
+          <p className="text-xs text-slate-500">未完成</p>
           <p className="mt-1 text-xl font-bold text-red-500">{unfilled.length}</p>
         </div>
         <div className="rounded-lg bg-blue-50 p-3 text-center">
-          <p className="text-xs text-gray-500">完成率</p>
+          <p className="text-xs text-slate-500">完成率</p>
           <p className="mt-1 text-xl font-bold text-blue-600">{completionRate}%</p>
         </div>
       </div>
@@ -107,7 +107,7 @@ const TaskStats = ({ task }) => {
       {dim === 'overview' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <p className="mb-2 text-xs font-medium text-gray-600">填报率</p>
+            <p className="mb-2 text-xs font-medium text-slate-600">填报率</p>
             <ResponsiveContainer width="100%" height={200}>
               <PieChart>
                 <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={65} label>
@@ -119,7 +119,7 @@ const TaskStats = ({ task }) => {
             </ResponsiveContainer>
           </div>
           <div>
-            <p className="mb-2 text-xs font-medium text-gray-600">提交时间分布</p>
+            <p className="mb-2 text-xs font-medium text-slate-600">提交时间分布</p>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={timeData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -137,7 +137,7 @@ const TaskStats = ({ task }) => {
       {dim === 'dept' && (
         <div className="space-y-4">
           <div>
-            <p className="mb-2 text-xs font-medium text-gray-600">各部门填报情况</p>
+            <p className="mb-2 text-xs font-medium text-slate-600">各部门填报情况</p>
             <ResponsiveContainer width="100%" height={240}>
               <BarChart data={deptData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -151,7 +151,7 @@ const TaskStats = ({ task }) => {
             </ResponsiveContainer>
           </div>
           <div>
-            <p className="mb-2 text-xs font-medium text-gray-600">各部门完成率</p>
+            <p className="mb-2 text-xs font-medium text-slate-600">各部门完成率</p>
             <ResponsiveContainer width="100%" height={200}>
               <BarChart data={deptRate}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -167,27 +167,27 @@ const TaskStats = ({ task }) => {
 
       {/* 按个人 */}
       {dim === 'person' && (
-        <div className="overflow-hidden rounded-lg border border-gray-200">
+        <div className="overflow-hidden rounded-lg border border-slate-200">
           <table className="w-full">
-            <thead className="border-b border-gray-200 bg-gray-50">
+            <thead className="border-b border-slate-200 bg-slate-50">
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">姓名</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">部门</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">状态</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-gray-600">提交时间</th>
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-600">姓名</th>
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-600">部门</th>
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-600">状态</th>
+                <th className="px-3 py-2 text-left text-xs font-medium text-slate-600">提交时间</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {fillers.map((f) => (
                 <tr key={f.name}>
-                  <td className="px-3 py-2 text-sm text-gray-900">{f.name}</td>
-                  <td className="px-3 py-2 text-sm text-gray-600">{f.department}</td>
+                  <td className="px-3 py-2 text-sm text-slate-900">{f.name}</td>
+                  <td className="px-3 py-2 text-sm text-slate-600">{f.department}</td>
                   <td className="px-3 py-2">
-                    <span className={`rounded px-2 py-0.5 text-xs ${f.filled ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>
+                    <span className={`rounded px-2 py-0.5 text-xs ${f.filled ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
                       {f.filled ? '已填报' : '未填报'}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-sm text-gray-500">{f.fillTime || '—'}</td>
+                  <td className="px-3 py-2 text-sm text-slate-500">{f.fillTime || '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -196,11 +196,11 @@ const TaskStats = ({ task }) => {
       )}
 
       {/* 导出报表 */}
-      <div className="space-y-2 rounded-lg bg-gray-50 p-3">
-        <p className="text-xs font-medium text-gray-700">导出报表（可按字段筛选）</p>
+      <div className="space-y-2 rounded-lg bg-slate-50 p-3">
+        <p className="text-xs font-medium text-slate-700">导出报表（可按字段筛选）</p>
         <div className="flex flex-wrap gap-3">
           {allFields.map((f) => (
-            <label key={f.key} className="flex items-center text-xs text-gray-700">
+            <label key={f.key} className="flex items-center text-xs text-slate-700">
               <input
                 type="checkbox"
                 checked={fields[f.key]}

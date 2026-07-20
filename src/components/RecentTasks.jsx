@@ -37,22 +37,22 @@ const RecentTasks = () => {
   const getStatusInfo = (status) => {
     switch (status) {
       case 'pending':
-        return { icon: Clock, text: '待填报', color: 'text-yellow-600 bg-yellow-100' };
+        return { icon: Clock, text: '待填报', color: 'text-amber-700 bg-amber-100' };
       case 'completed':
-        return { icon: CheckCircle, text: '已完成', color: 'text-green-600 bg-green-100' };
+        return { icon: CheckCircle, text: '已完成', color: 'text-emerald-700 bg-emerald-100' };
       case 'approval':
-        return { icon: AlertCircle, text: '待审批', color: 'text-red-600 bg-red-100' };
+        return { icon: AlertCircle, text: '待审批', color: 'text-red-700 bg-red-100' };
       default:
-        return { icon: FileText, text: '未知', color: 'text-gray-600 bg-gray-100' };
+        return { icon: FileText, text: '未知', color: 'text-slate-600 bg-slate-100' };
     }
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6">
+    <div className="card-base p-6">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold text-gray-900">最近任务</h2>
-        <Link 
-          to="/tasks" 
+        <h2 className="section-title">最近任务</h2>
+        <Link
+          to="/tasks"
           className="text-blue-600 hover:text-blue-700 text-sm font-medium"
         >
           查看全部
@@ -62,12 +62,12 @@ const RecentTasks = () => {
         {recentTasks.map((task) => {
           const statusInfo = getStatusInfo(task.status);
           const StatusIcon = statusInfo.icon;
-          
+
           return (
-            <Link key={task.id} to={`/fill/${task.id}`} className="flex items-center justify-between p-3 border border-gray-200 rounded-lg hover:bg-gray-50">
+            <Link key={task.id} to={`/fill/${task.id}`} className="flex items-center justify-between p-3 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
               <div className="flex-1">
-                <h3 className="font-medium text-gray-900">{task.title}</h3>
-                <div className="flex items-center space-x-4 mt-1 text-sm text-gray-600">
+                <h3 className="font-medium text-slate-900">{task.title}</h3>
+                <div className="flex items-center space-x-4 mt-1 text-sm text-slate-500">
                   <span>截止: {task.deadline}</span>
                   <span>参与: {task.participants}人</span>
                 </div>

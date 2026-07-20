@@ -2,25 +2,21 @@ import React from 'react';
 
 const DashboardCard = ({ title, value, icon: Icon, color, change }) => {
   const isPositive = change && change.startsWith('+');
-  
+
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6 border border-gray-200">
-      <div className="flex items-center justify-between">
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-600">{title}</p>
-          <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
-          {change && (
-            <p className={`text-sm mt-1 ${
-              isPositive ? 'text-green-600' : 'text-red-600'
-            }`}>
-              {change} 较上月
-            </p>
-          )}
-        </div>
-        <div className={`${color} p-3 rounded-lg`}>
-          <Icon className="h-6 w-6 text-white" />
+    <div className="card-base p-5">
+      <p className="text-slate-500 text-sm font-medium mb-1">{title}</p>
+      <div className="flex items-baseline justify-between">
+        <span className="text-2xl font-bold text-slate-900">{value}</span>
+        <div className={`${color} p-2.5 rounded-lg shadow-sm`}>
+          <Icon className="h-5 w-5 text-white" />
         </div>
       </div>
+      {change && (
+        <p className={`text-xs mt-2 ${isPositive ? 'text-emerald-500' : 'text-red-500'}`}>
+          {change} 较上月
+        </p>
+      )}
     </div>
   );
 };

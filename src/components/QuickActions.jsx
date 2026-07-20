@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Plus, FileText, Edit3, BarChart3, Table } from 'lucide-react';
+import { Plus, FileText, Database, GitBranch } from 'lucide-react';
 
 const QuickActions = ({ onCreateTask }) => {
   const actions = [
@@ -9,50 +9,74 @@ const QuickActions = ({ onCreateTask }) => {
       description: '设计新的填报任务',
       icon: Plus,
       onClick: onCreateTask,
-      color: 'bg-blue-600 hover:bg-blue-700'
+      bg: 'bg-blue-50',
+      border: 'border-blue-200',
+      text: 'text-blue-600',
+      iconBg: 'bg-blue-100 text-blue-600',
+      hover: 'hover:border-blue-300 hover:bg-blue-50'
     },
     {
       title: '查看任务',
       description: '管理现有填报任务',
       icon: FileText,
       href: '/tasks',
-      color: 'bg-green-600 hover:bg-green-700'
+      bg: 'bg-emerald-50',
+      border: 'border-emerald-200',
+      text: 'text-emerald-600',
+      iconBg: 'bg-emerald-100 text-emerald-600',
+      hover: 'hover:border-emerald-300 hover:bg-emerald-50'
     },
     {
-      title: '表单设计',
-      description: '设计自定义表单',
-      icon: Edit3,
-      href: '/designer',
-      color: 'bg-purple-600 hover:bg-purple-700'
+      title: '个人数据中心',
+      description: '管理我的填报数据',
+      icon: Database,
+      href: '/personal-data',
+      bg: 'bg-purple-50',
+      border: 'border-purple-200',
+      text: 'text-purple-600',
+      iconBg: 'bg-purple-100 text-purple-600',
+      hover: 'hover:border-purple-300 hover:bg-purple-50'
     },
     {
-      title: 'Excel设计器',
-      description: '设计Excel模板',
-      icon: Table,
-      href: '/excel-designer',
-      color: 'bg-orange-600 hover:bg-orange-700'
-    },
-    {
-      title: '数据统计',
-      description: '查看填报数据统计',
-      icon: BarChart3,
-      href: '/statistics',
-      color: 'bg-indigo-600 hover:bg-indigo-700'
+      title: '流程中心',
+      description: '审批流程与文件流转',
+      icon: GitBranch,
+      href: '/approval',
+      bg: 'bg-orange-50',
+      border: 'border-orange-200',
+      text: 'text-orange-600',
+      iconBg: 'bg-orange-100 text-orange-600',
+      hover: 'hover:border-orange-300 hover:bg-orange-50'
     }
   ];
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6">
-      <h2 className="text-xl font-semibold text-gray-900 mb-4">快速操作</h2>
-      <div className="space-y-3">
+    <div className="card-base p-6">
+      <h2 className="section-title mb-6">快速操作</h2>
+      <div className="flex flex-col gap-2">
         {actions.map((action, index) => {
           const Icon = action.icon;
           const content = (
-            <div className={`flex items-center p-4 rounded-lg text-white transition-colors ${action.color}`}>
-              <Icon className="h-6 w-6 mr-3" />
+            <div className={`
+              relative flex items-center gap-3 p-3 rounded-xl border
+              transition-all duration-300 ${action.bg} ${action.border}
+              ${action.hover}
+            `}>
+              <div className={`rounded-lg p-1.5 shrink-0 ${action.iconBg}`}>
+                <Icon className="h-4 w-4" />
+              </div>
               <div>
-                <h3 className="font-medium">{action.title}</h3>
-                <p className="text-sm opacity-90">{action.description}</p>
+                <h3 className={`font-semibold text-sm mb-0.5 ${action.text}`}>
+                  {action.title}
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  {action.description}
+                </p>
+              </div>
+              <div className="ml-auto opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                <svg className={`h-4 w-4 ${action.text}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
               </div>
             </div>
           );
@@ -62,7 +86,7 @@ const QuickActions = ({ onCreateTask }) => {
               <button
                 key={index}
                 onClick={action.onClick}
-                className="w-full"
+                className="w-full text-left"
               >
                 {content}
               </button>

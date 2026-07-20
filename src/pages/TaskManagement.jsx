@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '../components/ui/dropdown-menu';
-import { Plus, Search, FileText, Table, Grid, Bell, Users, X, CheckSquare, Square, Building2 } from 'lucide-react';
+import { Plus, Search, FileText, Table, Grid, Bell, Users, X, CheckSquare, Square, Building2, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import TaskCard from '../components/TaskCard';
 import TaskFilters from '../components/TaskFilters';
+import { usePersistedState, pushInbox, logAudit, uid } from '@/lib/store';
+import { usePagination } from '@/components/common/usePagination';
+import SimplePagination from '@/components/common/SimplePagination';
 
 // 新建任务的三种填报格式
 const TASK_FORMATS = [
@@ -100,8 +103,8 @@ const TaskManagement = () => {
 
   const relDay = buildDate();
 
-  // mock 任务：createdByMe 我创建的；assignedToMe 我需填报；fillStatus 我的填报状态
-  const [tasks, setTasks] = useState([
+  // 默认任务种子数据（仅首次加载时落入 localStorage，之后从持久化读取）
+  const DEFAULT_TASKS = [
     { id: 1, title: '2026春季学期教学评估', description: '收集教师教学质量评估数据', category: '教学管理', status: 'active', fillStatus: 'pending', createdByMe: false, assignedToMe: true, deadline: relDay(2), participants: 45, completed: 23, createdAt: relDay(-5),
       dispatches: [
         { id: 11, assignee: '李老师', dept: '计算机系', scope: '2023级1-2班', desc: '收集学生评教数据', attached: ['学生名单.xlsx'], status: '进行中', progress: 70 },
@@ -179,7 +182,44 @@ const TaskManagement = () => {
         { name: '系主任审核', approver: '李主任', status: 'approved' },
         { name: '科研处审核', approver: '钱处长', status: 'approved' },
       ] },
-  ]);
+    // Excel横表填报示例（我创建的）
+    { id: 13, title: '教师科研经费使用情况横表', description: '本年度各课题组科研经费支出明细横表填报', category: '财务统计', status: 'active', fillStatus: 'pending', createdByMe: true, assignedToMe: false, format: 'excel-horizontal', deadline: relDay(6), participants: 28, completed: 19, createdAt: relDay(-4),
+      columns: [
+        { key: 'seq', label: '序号', width: '60px', readonly: true },
+        { key: '课题名称', label: '课题名称', width: '180px' },
+        { key: '负责人', label: '负责人', width: '100px' },
+        { key: '预算金额', label: '预算金额(元)', width: '120px', type: 'number' },
+        { key: '已支出', label: '已支出(元)', width: '120px', type: 'number' },
+        { key: '支出日期', label: '支出日期', width: '140px', type: 'date' },
+        { key: '说明', label: '支出说明', width: '220px' },
+      ],
+      fillers: [
+        { name: '张明', department: '计算机系', filled: true, fillTime: relDay(-1) },
+        { name: '李华', department: '数学系', filled: true, fillTime: relDay(-2) },
+        { name: '王芳', department: '物理系', filled: false },
+        { name: '刘强', department: '化学系', filled: false },
+        { name: '陈伟', department: '生物系', filled: true, fillTime: relDay(-1) },
+      ],
+      approvalSteps: [
+        { name: '课题负责人审核', approver: '钱教授', status: 'approved' },
+        { name: '财务处审核', approver: '周处长', status: 'current' },
+      ] },
+    // Excel横表填报示例（我需填报的）
+    { id: 14, title: '教研室教学设备需求横表', description: '填报下学年各教研室教学设备需求清单（Excel横表）', category: '教学管理', status: 'active', fillStatus: 'pending', createdByMe: false, assignedToMe: true, format: 'excel-horizontal', deadline: relDay(3), participants: 15, completed: 8, createdAt: relDay(-3),
+      columns: [
+        { key: 'seq', label: '序号', width: '60px', readonly: true },
+        { key: '设备名称', label: '设备名称', width: '160px' },
+        { key: '型号规格', label: '型号规格', width: '160px' },
+        { key: '数量', label: '数量', width: '80px', type: 'number' },
+        { key: '预计单价', label: '预计单价(元)', width: '120px', type: 'number' },
+        { key: '用途', label: '教学用途', width: '200px' },
+        { key: '优先级', label: '优先级', width: '100px' },
+      ] },
+  ];
+
+  // 任务数据持久化到 localStorage，增删改后刷新不丢
+  // version=2：种子数据新增了 Excel 横表示例，递增版本号自动作废旧缓存
+  const [tasks, setTasks] = usePersistedState('tasks', DEFAULT_TASKS, 2);
 
   // 「我需填报」使用填报状态过滤，其余 tab 使用任务状态过滤
   const statusFilterOptions = activeTab === 'assigned'
@@ -213,10 +253,36 @@ const TaskManagement = () => {
   };
 
   const handleDelete = (taskId) => {
+    const task = tasks.find((t) => t.id === taskId);
     if (window.confirm('确定删除该任务？')) {
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
       toast.success('任务已删除');
+      logAudit({ module: '任务管理', action: '删除', target: task?.title, risk: 'warning' });
     }
+  };
+
+  // 复制任务：深拷贝并重置 id/状态/时间
+  const handleDuplicate = (taskId) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    const today = new Date();
+    const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const copy = {
+      ...JSON.parse(JSON.stringify(task)),
+      id: uid('task'),
+      title: task.title + '（副本）',
+      status: 'active',
+      completed: 0,
+      fillStatus: 'pending',
+      myApprovalStatus: undefined,
+      isArchived: false,
+      archiveTime: undefined,
+      createdAt: fmt(today),
+      deadline: fmt(new Date(today.getTime() + 7 * 86400000)),
+    };
+    setTasks((prev) => [copy, ...prev]);
+    toast.success('任务已复制');
+    logAudit({ module: '任务管理', action: '复制', target: copy.title });
   };
 
   // 打回重填：把指定人员的填报状态置为未填报，完成人数 -1
@@ -235,6 +301,17 @@ const TaskManagement = () => {
   const handleApprove = (taskId, result) => {
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, myApprovalStatus: result } : t)));
     toast.success(result === 'approved' ? '已审批通过' : '已驳回');
+  };
+
+  // 改派：更新指定审批节点的经办人
+  const handleReassignNode = (taskId, nodeName, newApprover) => {
+    setTasks((prev) => prev.map((t) => {
+      if (t.id !== taskId) return t;
+      return {
+        ...t,
+        approvalSteps: (t.approvalSteps || []).map((s) => (s.name === nodeName ? { ...s, approver: newApprover } : s)),
+      };
+    }));
   };
 
   // 开启/关闭填报（关闭后可重新打开）
@@ -316,19 +393,28 @@ const TaskManagement = () => {
     const target = remindMode === 'department'
       ? `${selectedDepts.length}个部门，共${count}人`
       : `${selectedPersons.length}人`;
-    toast.success(`催办通知已发送至${target}`);
+    // 通知落地：写入收件箱 + 审计日志（替代纯 toast）
+    const targets = remindMode === 'department'
+      ? DEPARTMENT_LIST.filter(d => selectedDepts.includes(d.id)).map(d => d.name).join('、')
+      : PENDING_PERSONS.filter(p => selectedPersons.includes(p.id)).map(p => p.name).join('、');
+    pushInbox({ title: '催办通知', message: `${remindMessage}（对象：${targets}）`, type: 'remind', link: '/tasks' });
+    logAudit({ module: '任务管理', action: '批量催办', target, detail: remindMessage });
+    toast.success(`催办通知已发送至${target}（已记入收件箱）`);
     setShowBatchRemind(false);
     setSelectedDepts([]);
     setSelectedPersons([]);
   };
+
+  // 列表分页（默认每页 9 条，对应 3 列 × 3 行）
+  const { page, pageSize, paged, total, totalPage, setPage } = usePagination(filteredTasks, 9);
 
   return (
     <div className="space-y-6">
       {/* 页面标题和操作 */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">任务管理</h1>
-          <p className="text-gray-600 mt-1">管理和监控所有填报任务</p>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">任务管理</h1>
+          <p className="text-slate-600 mt-1">管理和监控所有填报任务</p>
         </div>
         <div className="mt-4 sm:mt-0 flex gap-2">
           {activeTab === 'mine' && (
@@ -347,8 +433,8 @@ const TaskManagement = () => {
       </div>
 
       {/* Tab 切换 */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-        <div className="flex border-b border-gray-200">
+      <div className="bg-white rounded-lg shadow-sm border border-slate-200">
+        <div className="flex border-b border-slate-200">
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -356,7 +442,7 @@ const TaskManagement = () => {
               className={`px-6 py-3 text-sm font-medium border-b-2 transition-colors ${
                 activeTab === tab.key
                   ? 'border-blue-500 text-blue-600'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-700'
               }`}
             >
               {tab.label}
@@ -369,13 +455,13 @@ const TaskManagement = () => {
       <div className="bg-white rounded-lg shadow-sm p-6">
         <div className="flex flex-col lg:flex-row gap-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder="搜索任务..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
           </div>
           <TaskFilters
@@ -383,13 +469,13 @@ const TaskManagement = () => {
             onFilterChange={setSelectedFilter}
             filters={statusFilterOptions}
           />
-          <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
+          <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
             {TIME_FILTERS.map((tf) => (
               <button
                 key={tf.value}
                 onClick={() => setTimeFilter(tf.value)}
                 className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
-                  timeFilter === tf.value ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-600 hover:text-gray-900'
+                  timeFilter === tf.value ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {tf.label}
@@ -401,26 +487,31 @@ const TaskManagement = () => {
 
       {/* 任务列表 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {filteredTasks.map((task) => (
+        {paged.map((task) => (
           <TaskCard
             key={task.id}
             task={task}
             displayStatus={activeTab === 'assigned' ? task.fillStatus : activeTab === 'approval' ? task.myApprovalStatus : task.status}
             view={activeTab === 'mine' ? 'creator' : activeTab === 'assigned' ? 'assigned' : activeTab === 'approval' ? 'approver' : undefined}
             onDelete={handleDelete}
+            onDuplicate={handleDuplicate}
             onReturnFiller={handleReturnFiller}
             onApprove={handleApprove}
             onToggleOpen={handleToggleOpen}
             onSchedule={handleSchedule}
+            onReassign={handleReassignNode}
           />
         ))}
       </div>
 
+      {/* 分页 */}
+      <SimplePagination page={page} pageSize={pageSize} total={total} totalPage={totalPage} onChange={setPage} />
+
       {filteredTasks.length === 0 && (
         <div className="text-center py-12">
-          <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">暂无任务</h3>
-          <p className="text-gray-600 mb-4">没有找到符合条件的任务</p>
+          <FileText className="h-12 w-12 text-slate-400 mx-auto mb-4" />
+          <h3 className="text-lg font-medium text-slate-900 mb-2">暂无任务</h3>
+          <p className="text-slate-600 mb-4">没有找到符合条件的任务</p>
           {activeTab === 'mine' && <CreateTaskMenu label="创建第一个任务" />}
         </div>
       )}
@@ -430,33 +521,33 @@ const TaskManagement = () => {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col">
             {/* 弹窗头部 */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
                   <Bell className="h-5 w-5 text-amber-600" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">批量催办</h3>
-                  <p className="text-sm text-gray-500">选择催办对象，一键发送催办通知</p>
+                  <h3 className="text-lg font-semibold text-slate-900">批量催办</h3>
+                  <p className="text-sm text-slate-500">选择催办对象，一键发送催办通知</p>
                 </div>
               </div>
               <button
                 onClick={() => setShowBatchRemind(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
               >
-                <X className="h-5 w-5 text-gray-500" />
+                <X className="h-5 w-5 text-slate-500" />
               </button>
             </div>
 
             {/* 模式切换 */}
-            <div className="px-6 py-4 border-b border-gray-200">
-              <div className="flex gap-2 p-1 bg-gray-100 rounded-lg w-fit">
+            <div className="px-6 py-4 border-b border-slate-200">
+              <div className="flex gap-2 p-1 bg-slate-100 rounded-lg w-fit">
                 <button
                   onClick={() => { setRemindMode('department'); setSelectedDepts([]); }}
                   className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                     remindMode === 'department'
                       ? 'bg-white text-blue-600 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <Building2 className="h-4 w-4" />
@@ -467,7 +558,7 @@ const TaskManagement = () => {
                   className={`flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                     remindMode === 'personal'
                       ? 'bg-white text-blue-600 shadow-sm'
-                      : 'text-gray-600 hover:text-gray-900'
+                      : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
                   <Users className="h-4 w-4" />
@@ -477,13 +568,13 @@ const TaskManagement = () => {
             </div>
 
             {/* 催办内容输入 */}
-            <div className="px-6 py-4 border-b border-gray-200">
-              <label className="block text-sm font-medium text-gray-700 mb-2">催办内容</label>
+            <div className="px-6 py-4 border-b border-slate-200">
+              <label className="block text-sm font-medium text-slate-700 mb-2">催办内容</label>
               <textarea
                 value={remindMessage}
                 onChange={(e) => setRemindMessage(e.target.value)}
                 rows={2}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
                 placeholder="请输入催办内容..."
               />
             </div>
@@ -493,8 +584,8 @@ const TaskManagement = () => {
               {remindMode === 'department' ? (
                 <div className="px-6 py-4">
                   {/* 部门全选 */}
-                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
-                    <span className="text-sm font-medium text-gray-700">选择部门</span>
+                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+                    <span className="text-sm font-medium text-slate-700">选择部门</span>
                     <button
                       onClick={selectAllDepts}
                       className="text-sm text-blue-600 hover:text-blue-700"
@@ -510,17 +601,17 @@ const TaskManagement = () => {
                         className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-all ${
                           selectedDepts.includes(dept.id)
                             ? 'border-blue-500 bg-blue-50'
-                            : 'border-gray-200 hover:border-gray-300'
+                            : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
                         {selectedDepts.includes(dept.id) ? (
                           <CheckSquare className="h-5 w-5 text-blue-600 flex-shrink-0" />
                         ) : (
-                          <Square className="h-5 w-5 text-gray-400 flex-shrink-0" />
+                          <Square className="h-5 w-5 text-slate-400 flex-shrink-0" />
                         )}
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-gray-900">{dept.name}</div>
-                          <div className="text-xs text-gray-500 mt-0.5">
+                          <div className="text-sm font-medium text-slate-900">{dept.name}</div>
+                          <div className="text-xs text-slate-500 mt-0.5">
                             未填报 <span className="text-amber-600 font-medium">{dept.pendingCount}</span> / {dept.totalCount}人
                           </div>
                         </div>
@@ -542,8 +633,8 @@ const TaskManagement = () => {
               ) : (
                 <div className="px-6 py-4">
                   {/* 人员全选 */}
-                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-gray-100">
-                    <span className="text-sm font-medium text-gray-700">选择未填报人员</span>
+                  <div className="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+                    <span className="text-sm font-medium text-slate-700">选择未填报人员</span>
                     <button
                       onClick={selectAllPersons}
                       className="text-sm text-blue-600 hover:text-blue-700"
@@ -559,13 +650,13 @@ const TaskManagement = () => {
                         className={`flex items-center gap-3 p-3 border rounded-lg cursor-pointer transition-all ${
                           selectedPersons.includes(person.id)
                             ? 'border-blue-500 bg-blue-50'
-                            : 'border-gray-200 hover:border-gray-300'
+                            : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
                         {selectedPersons.includes(person.id) ? (
                           <CheckSquare className="h-5 w-5 text-blue-600 flex-shrink-0" />
                         ) : (
-                          <Square className="h-5 w-5 text-gray-400 flex-shrink-0" />
+                          <Square className="h-5 w-5 text-slate-400 flex-shrink-0" />
                         )}
                         <div className="w-9 h-9 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
                           <span className="text-white text-sm font-medium">
@@ -573,12 +664,12 @@ const TaskManagement = () => {
                           </span>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium text-gray-900">{person.name}</div>
-                          <div className="text-xs text-gray-500">{person.department}</div>
+                          <div className="text-sm font-medium text-slate-900">{person.name}</div>
+                          <div className="text-xs text-slate-500">{person.department}</div>
                         </div>
                         <div className="text-right flex-shrink-0">
                           <div className="text-sm font-medium text-amber-600">{person.taskCount}个任务</div>
-                          <div className="text-xs text-gray-400">最后活跃 {person.lastActive}</div>
+                          <div className="text-xs text-slate-400">最后活跃 {person.lastActive}</div>
                         </div>
                       </div>
                     ))}
@@ -588,8 +679,8 @@ const TaskManagement = () => {
             </div>
 
             {/* 弹窗底部 */}
-            <div className="flex items-center justify-between px-6 py-4 border-t border-gray-200 bg-gray-50 rounded-b-xl">
-              <div className="text-sm text-gray-500">
+            <div className="flex items-center justify-between px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-xl">
+              <div className="text-sm text-slate-500">
                 {remindMode === 'department'
                   ? `已选 ${selectedDepts.length} 个部门`
                   : `已选 ${selectedPersons.length} 人`}
@@ -597,7 +688,7 @@ const TaskManagement = () => {
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowBatchRemind(false)}
-                  className="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  className="px-4 py-2 text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors"
                 >
                   取消
                 </button>

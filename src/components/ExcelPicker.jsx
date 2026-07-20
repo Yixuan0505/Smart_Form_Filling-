@@ -60,23 +60,23 @@ const ExcelPicker = ({ onApply, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black bg-opacity-50 p-4">
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900">从模板 / 历史选择表格</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
+      <div className="flex max-h-[85vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-200 p-6">
+          <h3 className="text-lg font-semibold text-slate-900">从模板 / 历史选择表格</h3>
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>
         </div>
 
         {/* 来源切换 */}
-        <div className="flex gap-2 border-b border-gray-200 px-6 py-3">
+        <div className="flex gap-2 border-b border-slate-200 px-6 py-3">
           <button
             onClick={() => setSource('template')}
-            className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium ${source === 'template' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium ${source === 'template' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
           >
             <LayoutTemplate className="mr-1 h-4 w-4" />从模板选择
           </button>
           <button
             onClick={() => setSource('history')}
-            className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium ${source === 'history' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+            className={`inline-flex items-center rounded-lg px-3 py-1.5 text-sm font-medium ${source === 'history' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
           >
             <History className="mr-1 h-4 w-4" />从历史任务选择
           </button>
@@ -87,19 +87,19 @@ const ExcelPicker = ({ onApply, onClose }) => {
           {list.map((item) => {
             const sheet = item.sheets[0];
             return (
-              <div key={item.id} className="rounded-lg border border-gray-200 p-4 hover:border-blue-300 hover:bg-blue-50/30">
+              <div key={item.id} className="rounded-lg border border-slate-200 p-4 hover:border-blue-300 hover:bg-blue-50/30">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <TableIcon className="h-4 w-4 text-green-600" />
-                      <span className="font-medium text-gray-900">{item.name}</span>
-                      <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">{item.sheets.length} 个工作表 · {sheet.cols} 列</span>
+                      <TableIcon className="h-4 w-4 text-emerald-600" />
+                      <span className="font-medium text-slate-900">{item.name}</span>
+                      <span className="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{item.sheets.length} 个工作表 · {sheet.cols} 列</span>
                     </div>
-                    <p className="mt-1 text-sm text-gray-500">{item.desc}</p>
+                    <p className="mt-1 text-sm text-slate-500">{item.desc}</p>
                     {/* 表头预览 */}
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {sheet.data[0].map((h, i) => (
-                        <span key={i} className="inline-flex items-center rounded bg-gray-50 px-2 py-0.5 text-xs text-gray-600">
+                        <span key={i} className="inline-flex items-center rounded bg-slate-50 px-2 py-0.5 text-xs text-slate-600">
                           <Grid className="mr-1 h-3 w-3" />{h}
                         </span>
                       ))}
@@ -117,7 +117,7 @@ const ExcelPicker = ({ onApply, onClose }) => {
             );
           })}
         </div>
-        <div className="border-t border-gray-200 px-6 py-3 text-center text-xs text-gray-400">
+        <div className="border-t border-slate-200 px-6 py-3 text-center text-xs text-slate-400">
           选择后将导入到当前表格，可继续修改单元格
         </div>
       </div>
